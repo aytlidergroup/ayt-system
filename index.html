@@ -6,11 +6,162 @@
   <meta name="color-scheme" content="light dark">
   <title>Sistem Intrări / Ieșiri</title>
   <link rel="stylesheet" href="css/stil.css">
+  <style>
+    /* ============================================================
+       چیدمان قطعی: لپ‌تاپ (لیست چپ + محتوا راست) / موبایل (داشبورد پایین)
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    /* حالت لپ‌تاپ و دسکتاپ */
+    @media (min-width: 900px) {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        height: 100% !important;
+        overflow: hidden;
+      }
+
+      #app {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: stretch !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        padding: 14px !important;
+        gap: 14px !important;
+        overflow: hidden;
+      }
+
+      /* لیست سمت چپ */
+      #app > nav.glass {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        flex: 0 0 245px !important;
+        width: 245px !important;
+        min-width: 245px !important;
+        max-width: 245px !important;
+        height: 100% !important;
+        margin: 0 !important;
+        padding: 14px 10px !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+        overflow-y: auto !important;
+        border-radius: 24px !important;
+      }
+
+      #app > nav.glass button {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        height: auto !important;
+        min-height: 44px !important;
+        margin: 0 !important;
+        padding: 10px 14px !important;
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 10px !important;
+        border-radius: 14px !important;
+        text-align: left !important;
+      }
+
+      #app > nav.glass #out {
+        margin-top: auto !important;
+        border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
+        padding-top: 12px !important;
+        border-radius: 14px !important;
+      }
+
+      /* محتوای لودشده سمت راست */
+      #app > main#v {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        flex: 1 1 auto !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 20px !important;
+        overflow-y: auto !important;
+        overflow-x: auto !important;
+        border-radius: 24px !important;
+      }
+    }
+
+    /* حالت موبایل: دقیقاً داشبورد پایین مثل قبل */
+    @media (max-width: 899px) {
+      #app {
+        display: block !important;
+        min-height: 100dvh;
+        padding-bottom: 84px;
+      }
+
+      #app > main#v {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+      }
+
+      #app > nav.glass {
+        position: fixed !important;
+        left: 10px !important;
+        right: 10px !important;
+        bottom: 10px !important;
+        top: auto !important;
+        width: auto !important;
+        height: auto !important;
+        display: flex !important;
+        flex-direction: row !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        border-radius: 22px !important;
+        z-index: 999;
+      }
+    }
+
+    /* افکت Liquid Glass روی المان‌های شیشه‌ای */
+    .glass,
+    #app > main#v {
+      background: rgba(255, 255, 255, 0.52) !important;
+      backdrop-filter: blur(28px) saturate(190%) !important;
+      -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.72) !important;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.9),
+        0 14px 34px rgba(15, 23, 42, 0.1) !important;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .glass,
+      #app > main#v {
+        background: rgba(22, 28, 42, 0.58) !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.22),
+          0 16px 38px rgba(0, 0, 0, 0.45) !important;
+      }
+    }
+
+    #app > nav.glass button.on {
+      background: rgba(255, 255, 255, 0.75) !important;
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #app > nav.glass button.on {
+        background: rgba(255, 255, 255, 0.16) !important;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div id="app">
-    <p style="text-align:center;margin-top:30vh;font-family:system-ui">Se încarcă…</p>
-  </div>
+  <div id="app"><p style="text-align:center;margin-top:30vh;font-family:system-ui">Se încarcă…</p></div>
 
   <script type="module">
     const app = document.getElementById('app'), $ = i => document.getElementById(i);
@@ -24,27 +175,18 @@
     }
 
     const { login, me, logout } = api;
-
-    // ساختار منو با دسته‌بندی مشابه سیستم ERP تصویر (بدون تغییر در کلیدهای اصلی)
     const N = {
-      iesire:  ['🚚', 'Ieșire', 'Operațiuni'],
-      intrare: ['📦', 'Intrare', 'Operațiuni'],
-      comenzi: ['📝', 'Comenzi', 'Documente'],
-      facturi: ['🧾', 'Facturi', 'Documente'],
-      plan:    ['📅', 'Plan', 'Producție & Stoc'],
-      stoc:    ['📊', 'Stoc', 'Producție & Stoc'],
-      admin:   ['⚙️', 'Admin', 'Administrare']
+      iesire: ['🚚', 'Ieșire'],
+      intrare: ['📦', 'Intrare'],
+      comenzi: ['📝', 'Comenzi'],
+      facturi: ['🧾', 'Facturi'],
+      plan: ['📅', 'Plan'],
+      stoc: ['📊', 'Stoc'],
+      admin: ['⚙️', 'Admin']
     };
 
     function loginView() {
-      app.innerHTML = `
-        <div class="box glass">
-          <h2>Autentificare</h2>
-          <input id="u" placeholder="Utilizator" autocomplete="username">
-          <input id="p" type="password" placeholder="Parolă" autocomplete="current-password">
-          <button class="btn p" id="go">Intră</button>
-          <div id="e" class="err"></div>
-        </div>`;
+      app.innerHTML = '<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
       const go = async () => {
         $('e').textContent = '';
         try {
@@ -55,9 +197,7 @@
           }
           start();
         } catch (x) {
-          $('e').textContent = api.URL.includes('PUT_')
-            ? 'Adresa Apps Script nu este setată în js/api.js'
-            : x.message;
+          $('e').textContent = api.URL.includes('PUT_') ? 'Adresa Apps Script nu este setată în js/api.js' : x.message;
         }
       };
       $('go').onclick = go;
@@ -70,67 +210,12 @@
         sessionStorage.clear();
         return loginView();
       }
+      const all = u.rol === 'admin' || u.pagini === '*',
+            ok = Object.keys(N).filter(k => k === 'admin' ? u.rol === 'admin' : all || u.pagini.split(',').includes(k));
 
-      const all = u.rol === 'admin' || u.pagini === '*';
-      const ok = Object.keys(N).filter(k =>
-        k === 'admin' ? u.rol === 'admin' : all || u.pagini.split(',').includes(k)
-      );
-
-      // ساخت دکمه‌های منو همراه با سرگروه (برای نمایش در دسکتاپ)
-      let lastGroup = '';
-      const navItems = ok.map(k => {
-        const [icon, label, group] = N[k];
-        let groupHeader = '';
-        if (group !== lastGroup) {
-          groupHeader = `<div class="nav-group">${group}</div>`;
-          lastGroup = group;
-        }
-        return `${groupHeader}<button data-k="${k}"><span>${icon}</span><b>${label}</b></button>`;
-      }).join('');
-
-      const userName = u.nume || u.user || u.utilizator || 'Utilizator';
-      const userRole = u.rol === 'admin' ? 'Administrator / Distribuție' : 'Modul Facturare / Distribuție';
-
-      app.innerHTML = `
-        <div class="layout-shell">
-          <nav class="glass liquid-sidebar">
-            <div class="sidebar-user">
-              <div class="user-badge">
-                <span class="status-dot"></span>
-                <div>
-                  <small>User autentificat:</small>
-                  <strong>${userName}</strong>
-                </div>
-              </div>
-              <div class="module-sub">${userRole}</div>
-            </div>
-
-            <div class="nav-links">
-              ${navItems}
-            </div>
-
-            <div class="sidebar-footer">
-              <button id="out"><span>↩︎</span><b>Deconectare</b></button>
-            </div>
-          </nav>
-
-          <div class="workspace-area">
-            <header class="desktop-topbar glass">
-              <div class="breadcrumb">
-                <span id="page-title">Panou Principal</span>
-                <span class="sep">»</span>
-                <span class="sub-hint">Sistem Gestiune</span>
-              </div>
-              <div class="brand-pill">
-                <span class="brand-dot"></span>
-                <strong>AYT HALAL MEAT</strong>
-              </div>
-            </header>
-
-            <main id="v" class="glass-panel"></main>
-          </div>
-        </div>
-      `;
+      app.innerHTML = '<nav class="glass">' +
+        ok.map(k => `<button data-k="${k}"><span>${N[k][0]}</span><b>${N[k][1]}</b></button>`).join('') +
+        '<button id="out"><span>↩︎</span><b>Ieși</b></button></nav><main id="v"></main>';
 
       $('out').onclick = logout;
       app.querySelectorAll('nav [data-k]').forEach(b => b.onclick = () => open(b.dataset.k));
@@ -141,11 +226,6 @@
     async function open(k) {
       location.hash = k;
       app.querySelectorAll('nav [data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-      
-      // به‌روزرسانی عنوان صفحه در هدر دسکتاپ
-      const titleEl = $('page-title');
-      if (titleEl && N[k]) titleEl.textContent = N[k][1];
-
       const v = $('v');
       v.textContent = '…';
       try {
@@ -153,9 +233,7 @@
         v.textContent = '';
         await m.render(v, me());
       } catch (x) {
-        v.innerHTML = '<p class="err">' + (/module|import|fetch/i.test(x.message)
-          ? 'Această secțiune nu este încă disponibilă.'
-          : x.message) + '</p>';
+        v.innerHTML = '<p class="err">' + (/module|import|fetch/i.test(x.message) ? 'Această secțiune nu este încă disponibilă.' : x.message) + '</p>';
       }
     }
 
