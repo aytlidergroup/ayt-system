@@ -1,5 +1,5 @@
 // تنها فایلی که به دیتابیس وصل است. برای MySQL فقط همین فایل (و سمت سرور) عوض می‌شود.
-export const URL='https://script.google.com/macros/s/AKfycbw6H3vZyI3bsLOe3j6T6Fy1Qt2aNKEAJvD_WDnUQaHMC7OZd0hCIHmEJgWht9OA8aT6/exec';
+export const URL='https://script.google.com/macros/s/AKfycby6uSOUmRhAqcj4S9iXXeEsmmHivGUeWpUya7AriEBy6AjOkkjOlo5dX0xocd7tVV2W/exec';
 let token=sessionStorage.getItem('t')||'';
 export async function call(action,data={}){
   const r=await fetch(URL,{method:'POST',body:JSON.stringify({action,token,...data})});
