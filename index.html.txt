@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0e1b2c">
+<title>Magazine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#eef1f5; --surface:#fff; --ink:#0e1b2c; --muted:#5d6b7e; --line:#e3e8ef;
+  --accent:#0a8f7a; --accent-ink:#fff; --soft:#e0f5f0; --warn:#b4372b; --warnsoft:#fdeceb;
+  --shadow:0 8px 28px rgba(14,27,44,.16); --sh:46dvh;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1220; --surface:#131c2e; --ink:#e8eef7; --muted:#92a0b5; --line:#22304a;
+  --accent:#2dd4b0; --accent-ink:#06231d; --soft:#103a34; --warn:#ff8a7a; --warnsoft:#3a1d1b;
+  --shadow:0 8px 28px rgba(0,0,0,.5);
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',-apple-system,Roboto,Tahoma,sans-serif;background:var(--bg);color:var(--ink);overflow:hidden;position:fixed;inset:0}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer;border:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+#map{position:absolute;inset:0;z-index:0}
+.leaflet-control-attribution{font-size:9px;opacity:.7}
+
+/* top bar */
+#top{position:absolute;z-index:600;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#top>*{pointer-events:auto}
+.bar{display:flex;gap:8px}
+.search{flex:1;display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:16px;padding:0 14px;height:50px;box-shadow:var(--shadow)}
+.search svg{flex-shrink:0;color:var(--muted)}
+.search input{flex:1;border:none;background:none;font-size:15px;font-weight:500;min-width:0}
+.search input:focus{outline:none}
+.search input::placeholder{color:var(--muted)}
+.clear{display:none;background:var(--line);width:22px;height:22px;border-radius:50%;color:var(--muted);font-size:13px;line-height:22px}
+.clear.on{display:block}
+.add{width:50px;height:50px;border-radius:16px;background:var(--accent);color:var(--accent-ink);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.add:active{transform:scale(.92)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;margin:0 -12px;padding-inline:12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 2px 8px rgba(14,27,44,.12);transition:background .15s}
+.chip.on{background:var(--ink);color:var(--bg)}
+
+/* map fabs */
+.fab{position:absolute;z-index:550;right:12px;bottom:calc(var(--sh) + 14px);width:46px;height:46px;border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
+.fab:active{transform:scale(.92)}
+.fab.dragging{transition:none}
+
+/* pins */
+.pin{background:none;border:none}
+.pin i{display:block;width:26px;height:26px;background:var(--accent);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 3px 8px rgba(0,0,0,.35);transition:transform .2s,background .2s}
+.pin.sel i{background:#ef4444;transform:rotate(-45deg) scale(1.3)}
+.me{width:16px;height:16px;border-radius:50%;background:#2f6bff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,107,255,.25)}
+
+/* sheet */
+#sheet{position:absolute;z-index:500;left:0;right:0;bottom:0;height:var(--sh);background:var(--surface);border-radius:24px 24px 0 0;box-shadow:0 -10px 34px rgba(14,27,44,.2);display:flex;flex-direction:column;transition:height .28s cubic-bezier(.2,.8,.2,1)}
+#sheet.dragging{transition:none}
+#grab{touch-action:none;padding:10px 18px 12px;cursor:grab;flex-shrink:0}
+#grab .h{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+#grab .t{display:flex;justify-content:space-between;align-items:baseline}
+#grab b{font-size:16px;font-weight:800}
+#grab span{font-size:12px;color:var(--muted);font-weight:500}
+#list{flex:1;overflow-y:auto;padding:0 10px max(16px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+
+.card{border-radius:16px;padding:12px;margin-bottom:6px;cursor:pointer;transition:background .15s}
+.card:active{background:var(--bg)}
+.card.active{background:var(--soft)}
+.row{display:flex;align-items:center;gap:12px}
+.ico{width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex-shrink:0}
+.card.active .ico{background:var(--accent);color:var(--accent-ink)}
+.meta{flex:1;min-width:0}
+.nm{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;gap:8px;align-items:center}
+.nolo{background:var(--warnsoft);color:var(--warn);padding:2px 8px;border-radius:8px;font-weight:600;font-size:11.5px}
+.acts{display:none;gap:8px;margin-top:12px}
+.card.active .acts{display:flex}
+.acts button{height:44px;border-radius:12px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:7px}
+.acts .go{flex:1;background:var(--accent);color:var(--accent-ink)}
+.acts .go:disabled{opacity:.4}
+.acts .ed{width:48px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.acts button:active{transform:scale(.96)}
+
+.sk{height:68px;border-radius:16px;margin-bottom:8px;background:linear-gradient(90deg,var(--bg) 25%,var(--line) 50%,var(--bg) 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.empty{text-align:center;padding:36px 20px;color:var(--muted);font-size:14px;line-height:1.6}
+.empty button{margin-top:14px;background:var(--accent);color:var(--accent-ink);padding:12px 20px;border-radius:12px;font-weight:700}
+
+/* dialogs */
+.scrim{position:fixed;inset:0;z-index:1000;background:rgba(8,14,26,.55);display:none;align-items:flex-end;justify-content:center}
+.scrim.open{display:flex}
+.dlg{background:var(--surface);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:10px 18px max(20px,env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto;animation:up .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(100%)}}
+.dlg .h{width:42px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 14px}
+.dlg h2{font-size:19px;font-weight:800;margin-bottom:16px}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.inp{display:flex;gap:8px}
+.inp input{flex:1;min-width:0;height:50px;padding:0 14px;border:1.5px solid var(--line);border-radius:14px;font-size:16px;background:var(--bg)}
+.inp input:focus{outline:none;border-color:var(--accent);background:var(--surface)}
+.mini{height:50px;padding:0 14px;border-radius:14px;background:var(--soft);color:var(--accent);font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.gpsbtn{width:100%;height:50px;border-radius:14px;background:var(--bg);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;border:1.5px dashed var(--line)}
+.pv{display:none;border-radius:14px;padding:13px 14px;margin-bottom:14px;font-size:13.5px;line-height:1.5;gap:12px;align-items:center}
+.pv.on{display:flex}
+.pv .pi{font-size:22px}
+.pv.ok{background:var(--soft);color:var(--ink)}
+.pv.err{background:var(--warnsoft);color:var(--warn)}
+.pv.ld{background:var(--bg);color:var(--muted)}
+.pv small{color:var(--muted);display:block;direction:ltr}
+.foot{display:flex;gap:10px}
+.foot button{height:52px;border-radius:15px;font-weight:700;font-size:15px}
+.cancel{flex:1;background:var(--bg)}
+.save{flex:2;background:var(--accent);color:var(--accent-ink)}
+.save:disabled{opacity:.35}
+.nav{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--bg);margin-bottom:10px;text-decoration:none;color:var(--ink);font-weight:700;font-size:15px}
+.nav:active{background:var(--soft)}
+.nav .ni{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--surface)}
+
+#toast{position:fixed;left:50%;top:max(16px,env(safe-area-inset-top));transform:translate(-50%,-90px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:14px;font-size:14px;font-weight:600;z-index:3000;transition:transform .3s cubic-bezier(.2,.8,.2,1);max-width:90vw;text-align:center;box-shadow:var(--shadow)}
+#toast.show{transform:translate(-50%,0)}
+
+@media (min-width:820px){
+  #sheet{top:0;right:auto;width:400px;height:100%!important;border-radius:0;box-shadow:8px 0 30px rgba(14,27,44,.15)}
+  #grab{cursor:default}#grab .h{display:none}
+  #top{left:412px;right:12px;max-width:560px}
+  .fab{bottom:24px!important}
+  .scrim{align-items:center}.dlg{border-radius:26px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<div id="top">
+  <div class="bar">
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input type="search" id="search" placeholder="Caută magazin" autocomplete="off" enterkeyhint="search">
+      <button class="clear" id="clear" aria-label="Șterge">✕</button>
+    </label>
+    <button class="add" onclick="openForm('add')" aria-label="Magazin nou">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<button class="fab" id="locate" aria-label="Locația mea">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="8"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>
+</button>
+
+<section id="sheet">
+  <div id="grab"><div class="h"></div><div class="t"><b id="count">Magazine</b><span id="total"></span></div></div>
+  <div id="list"></div>
+</section>
+
+<!-- Add / Edit -->
+<div class="scrim" id="formModal">
+  <div class="dlg" role="dialog" aria-modal="true">
+    <div class="h"></div>
+    <h2 id="fTitle">Magazin nou</h2>
+    <div class="fld">
+      <label for="f_name">Nume magazin</label>
+      <div class="inp"><input id="f_name" placeholder="ex: Mega Image Lipscani" autocomplete="off"></div>
+    </div>
+    <div class="fld">
+      <label for="f_link">Link locație</label>
+      <div class="inp">
+        <input id="f_link" inputmode="url" placeholder="Lipește linkul aici" autocomplete="off">
+        <button class="mini" id="pasteBtn" type="button">📋 Lipește</button>
+      </div>
+      <div class="hint">Google Maps, Waze, Apple Maps sau coordonate. Locația se detectează automat.</div>
+    </div>
+    <div class="pv" id="f_pv"></div>
+    <button class="gpsbtn" type="button" id="gpsBtn">📍 Folosește locația mea acum</button>
+    <div class="foot">
+      <button class="cancel" onclick="closeM('formModal')">Anulează</button>
+      <button class="save" id="saveBtn" disabled>Salvează</button>
+    </div>
+  </div>
+</div>
+
+<!-- Navigate -->
+<div class="scrim" id="navModal" onclick="if(event.target===this)closeM('navModal')">
+  <div class="dlg">
+    <div class="h"></div>
+    <h2 id="navTitle">Navighează</h2>
+    <a class="nav" id="navGoogle" target="_blank" rel="noopener"><span class="ni">🗺️</span>Google Maps</a>
+    <a class="nav" id="navWaze" target="_blank" rel="noopener"><span class="ni">🚗</span>Waze</a>
+    <a class="nav" id="navApple" target="_blank" rel="noopener" style="display:none"><span class="ni">🍎</span>Apple Maps</a>
+    <div class="foot"><button class="cancel" onclick="closeM('navModal')">Închide</button></div>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+/* ⚠️ PUNEȚI AICI LINKUL APPS SCRIPT */
+const API_URL = "https://script.google.com/macros/s/AKfycbyPOsBcnW2d8kHf1-vzT5ynRenybxocEc08wTw1MIvBJt2K9jWPXhKa0foPzUYLLe1oKQ/exec";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wide = () => window.matchMedia('(min-width:820px)').matches;
+
+let stores = [], map, tiles, pins = {}, meMarker;
+let selected = null, cityFilter = '';
+let form = { mode:'add', row:null, loc:null };
+let snap = 1;
+
+/* ---------- coordonate (neschimbat) ---------- */
+function parseCoord(val, type) {
+  if (val === null || val === undefined) return null;
+  const num = parseFloat(String(val).trim().replace(',', '.').replace(/\s+/g, ''));
+  if (isNaN(num)) return null;
+  if (type === 'lat' && (num < -90 || num > 90)) return null;
+  if (type === 'lng' && (num < -180 || num > 180)) return null;
+  return num;
+}
+function getCoords(s) {
+  let lat = parseCoord(s.lat, 'lat'), lng = parseCoord(s.lng, 'lng');
+  if (lat !== null && lng !== null && Math.abs(lat) > 90 && Math.abs(lng) <= 90) [lat, lng] = [lng, lat];
+  return (lat === null || lng === null) ? null : [lat, lng];
+}
+const PATTERNS = [
+  /@(-?\d+\.?\d*),(-?\d+\.?\d*)/, /[?&]q=(-?\d+\.?\d*),(-?\d+\.?\d*)/, /[?&]ll=(-?\d+\.?\d*),(-?\d+\.?\d*)/,
+  /[?&]center=(-?\d+\.?\d*),(-?\d+\.?\d*)/, /!3d(-?\d+\.?\d*)!4d(-?\d+\.?\d*)/,
+  /\/place\/(-?\d+\.?\d*),(-?\d+\.?\d*)/, /^(-?\d+\.?\d*)\s*[,;]\s*(-?\d+\.?\d*)$/
+];
+function matchCoords(text) {
+  for (const p of PATTERNS) {
+    const m = text.match(p);
+    if (m) {
+      const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+      if (!isNaN(lat) && !isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+    }
+  }
+  return null;
+}
+async function extractCoordsFromLink(url) {
+  url = (url || '').trim();
+  if (!url) return null;
+  const direct = matchCoords(url);
+  if (direct) return direct;
+  if (/goo\.gl|maps\.app\.goo\.gl|waze\.com\/ul|apple\.co|maps\.apple\.com/i.test(url)) {
+    try {
+      const res = await fetch(`https://r.jina.ai/${url}`);
+      return matchCoords(await res.text().catch(() => ''));
+    } catch(e) { console.warn(e); }
+  }
+  return null;
+}
+async function reverseGeocode(lat, lng) {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=10&addressdetails=1`, { headers:{Accept:'application/json'} });
+    const a = (await res.json()).address;
+    return a ? (a.city || a.town || a.village || a.municipality || a.county || a.state || '') : '';
+  } catch(e) { return ''; }
+}
+
+/* ---------- API ---------- */
+const apiGet = p => fetch(API_URL + "?" + new URLSearchParams(p), {redirect:'follow'}).then(r => r.json());
+const apiPost = p => fetch(API_URL, {
+  method:'POST', body:new URLSearchParams(p).toString(),
+  headers:{'Content-Type':'application/x-www-form-urlencoded'}
+}).then(r => r.json());
+
+function toast(msg, dur = 2400) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+/* ---------- hartă ---------- */
+const dark = window.matchMedia('(prefers-color-scheme:dark)');
+function setTiles() {
+  if (tiles) map.removeLayer(tiles);
+  tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark.matches ? 'dark_all' : 'light_all'}/{z}/{x}/{y}{r}.png`,
+    { maxZoom:19, subdomains:'abcd', attribution:'© OpenStreetMap © CARTO' }).addTo(map);
+}
+function initMap() {
+  map = L.map('map', { zoomControl:false }).setView([45.9432, 24.9668], 7);
+  setTiles();
+  dark.addEventListener('change', setTiles);
+}
+function pinIcon(sel) { return L.divIcon({ className:'pin' + (sel ? ' sel' : ''), html:'<i></i>', iconSize:[26,26], iconAnchor:[13,26] }); }
+
+/* ---------- panou glisant ---------- */
+function snaps() { const H = window.innerHeight; return [96, Math.round(H * .46), Math.round(H * .86)]; }
+function setSheet(px, drag) {
+  document.documentElement.style.setProperty('--sh', px + 'px');
+  $('sheet').classList.toggle('dragging', !!drag);
+  $('locate').classList.toggle('dragging', !!drag);
+}
+function goSnap(i) { snap = i; setSheet(snaps()[i]); }
+(function dragInit() {
+  const g = $('grab'); let y0, h0, moved;
+  g.addEventListener('pointerdown', e => { if (wide()) return; y0 = e.clientY; h0 = $('sheet').offsetHeight; moved = false; g.setPointerCapture(e.pointerId); });
+  g.addEventListener('pointermove', e => {
+    if (y0 === undefined) return;
+    const dy = y0 - e.clientY; if (Math.abs(dy) > 4) moved = true;
+    setSheet(Math.max(96, Math.min(window.innerHeight * .9, h0 + dy)), true);
+  });
+  g.addEventListener('pointerup', () => {
+    if (y0 === undefined) return;
+    if (!moved) { goSnap((snap + 1) % 3); }
+    else { const h = $('sheet').offsetHeight, s = snaps(); let b = 0; s.forEach((v, i) => { if (Math.abs(v - h) < Math.abs(s[b] - h)) b = i; }); goSnap(b); }
+    y0 = undefined;
+  });
+})();
+
+/* ---------- date ---------- */
+async function load() {
+  $('list').innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try {
+    const res = await apiGet({ action:'getAll' });
+    if (res.success) { stores = res.data; render(); }
+    else toast('Eroare: ' + res.message);
+  } catch(e) { toast('Fără conexiune. Încearcă din nou.'); render(); }
+}
+
+function renderChips() {
+  const cities = [...new Set(stores.map(s => (s.region || '').trim()).filter(Boolean))].sort();
+  if (cityFilter && !cities.includes(cityFilter)) cityFilter = '';
+  $('chips').innerHTML = cities.length < 2 ? '' :
+    [''].concat(cities).map(c => `<button class="chip ${c === cityFilter ? 'on' : ''}" data-c="${esc(c)}">${c ? esc(c) : 'Toate'}</button>`).join('');
+}
+
+function render() {
+  renderChips();
+  const q = $('search').value.trim().toLowerCase();
+  $('clear').classList.toggle('on', !!q);
+  const filtered = stores.filter(s =>
+    (!q || (s.name || '').toLowerCase().includes(q)) && (!cityFilter || (s.region || '').trim() === cityFilter));
+
+  $('count').textContent = filtered.length === 1 ? '1 magazin' : `${filtered.length} magazine`;
+  $('total').textContent = filtered.length !== stores.length ? `din ${stores.length}` : '';
+
+  const list = $('list');
+  if (!filtered.length) {
+    list.innerHTML = stores.length
+      ? '<div class="empty">Niciun magazin nu se potrivește.<br>Încearcă alt nume sau alt oraș.</div>'
+      : '<div class="empty">Nu ai niciun magazin încă.<br><button onclick="openForm(\'add\')">Adaugă primul magazin</button></div>';
+  } else {
+    list.innerHTML = filtered.map(s => {
+      const has = !!getCoords(s), name = s.name || 'Fără nume';
+      return `<div class="card ${s.rowIndex === selected ? 'active' : ''}" data-row="${s.rowIndex}">
+        <div class="row">
+          <div class="ico">${esc(name.trim().charAt(0).toUpperCase())}</div>
+          <div class="meta"><div class="nm">${esc(name)}</div>
+            <div class="sub">${s.region ? esc(s.region) : ''}${has ? '' : '<span class="nolo">Fără locație</span>'}</div></div>
+        </div>
+        <div class="acts">
+          <button class="go" data-go="${s.rowIndex}" ${has ? '' : 'disabled'}>🧭 Navighează</button>
+          <button class="ed" data-ed="${s.rowIndex}" aria-label="Editează">✏️</button>
+        </div></div>`;
+    }).join('');
+  }
+
+  Object.values(pins).forEach(m => map.removeLayer(m)); pins = {};
+  const visible = [];
+  filtered.forEach(s => {
+    const c = getCoords(s); if (!c) return;
+    visible.push(c);
+    pins[s.rowIndex] = L.marker(c, { icon:pinIcon(s.rowIndex === selected) }).addTo(map)
+      .on('click', () => select(s.rowIndex, true));
+  });
+  if ((q || cityFilter) && visible.length) fit(visible);
+}
+
+function fit(coords) {
+  const sh = $('sheet').offsetHeight;
+  const opt = wide() ? { paddingTopLeft:[420, 110], paddingBottomRight:[30, 30] } : { paddingTopLeft:[30, 120], paddingBottomRight:[30, sh + 20] };
+  map.fitBounds(L.latLngBounds(coords), { ...opt, maxZoom:16, animate:true });
+}
+
+function select(row, fromPin) {
+  const s = stores.find(x => x.rowIndex === row); if (!s) return;
+  selected = row;
+  Object.entries(pins).forEach(([r, m]) => m.setIcon(pinIcon(+r === row)));
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('active', +c.dataset.row === row));
+  const c = getCoords(s);
+  if (!wide() && snap !== 1) goSnap(1);
+  if (c) setTimeout(() => fit([c]), 60); else toast('Acest magazin nu are locație');
+  const card = document.querySelector(`.card[data-row="${row}"]`);
+  if (card && fromPin) card.scrollIntoView({ block:'nearest', behavior:'smooth' });
+}
+
+/* ---------- formular ---------- */
+function setPreview(state, html) {
+  const p = $('f_pv'); p.className = 'pv on ' + state; p.innerHTML = html;
+}
+function showLoc(loc, label) {
+  setPreview('ok', `<span class="pi">✅</span><div><b>${esc(label)}</b> · ${esc(loc.city || 'Oraș necunoscut')}<small>${(+loc.lat).toFixed(5)}, ${(+loc.lng).toFixed(5)}</small></div>`);
+}
+function checkForm() { $('saveBtn').disabled = !($('f_name').value.trim() && form.loc); }
+
+function openForm(mode, row) {
+  form = { mode, row:row || null, loc:null };
+  $('f_link').value = ''; $('f_pv').className = 'pv';
+  $('fTitle').textContent = mode === 'add' ? 'Magazin nou' : 'Editează magazin';
+  if (mode === 'edit') {
+    const s = stores.find(x => x.rowIndex === row);
+    $('f_name').value = s.name || '';
+    const c = getCoords(s);
+    if (c) {
+      form.loc = { lat:c[0].toFixed(7), lng:c[1].toFixed(7), city:s.region || '', mapLink:s.mapAddress || `https://www.google.com/maps?q=${c[0]},${c[1]}` };
+      showLoc(form.loc, 'Locația actuală');
+    }
+  } else $('f_name').value = '';
+  checkForm();
+  $('formModal').classList.add('open');
+  if (mode === 'add') setTimeout(() => $('f_name').focus(), 300);
+}
+
+async function processLink(input) {
+  input = input.trim(); if (!input) return;
+  setPreview('ld', '<span class="pi">⏳</span><div>Se caută locația…</div>');
+  const c = await extractCoordsFromLink(input);
+  if (!c) { form.loc = null; setPreview('err', '<span class="pi">⚠️</span><div>Nu am găsit coordonate în link. Verifică linkul sau folosește locația ta.</div>'); checkForm(); return; }
+  const city = await reverseGeocode(c.lat, c.lng);
+  form.loc = { lat:c.lat.toFixed(7), lng:c.lng.toFixed(7), city, mapLink:`https://www.google.com/maps?q=${c.lat},${c.lng}` };
+  showLoc(form.loc, 'Locație găsită'); checkForm();
+}
+
+let linkT;
+$('f_link').addEventListener('input', e => { clearTimeout(linkT); linkT = setTimeout(() => processLink(e.target.value), 600); });
+$('f_name').addEventListener('input', checkForm);
+$('pasteBtn').onclick = async () => {
+  try { const t = await navigator.clipboard.readText(); $('f_link').value = t; processLink(t); }
+  catch(e) { toast('Lipește manual în câmp'); $('f_link').focus(); }
+};
+$('gpsBtn').onclick = () => {
+  if (!navigator.geolocation) return toast('GPS indisponibil');
+  setPreview('ld', '<span class="pi">⏳</span><div>Se obține locația…</div>');
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude:lat, longitude:lng } = pos.coords;
+    const city = await reverseGeocode(lat, lng);
+    form.loc = { lat:lat.toFixed(7), lng:lng.toFixed(7), city, mapLink:`https://www.google.com/maps?q=${lat},${lng}` };
+    showLoc(form.loc, 'Locația ta'); checkForm();
+  }, err => { setPreview('err', `<span class="pi">⚠️</span><div>GPS: ${esc(err.message)}</div>`); },
+  { enableHighAccuracy:true, timeout:20000 });
+};
+
+$('saveBtn').onclick = async () => {
+  const name = $('f_name').value.trim(), loc = form.loc;
+  if (!name || !loc) return;
+  const data = { number:'', name, address:'', mapAddress:loc.mapLink, lng:loc.lng, lat:loc.lat, region:loc.city };
+  const isEdit = form.mode === 'edit';
+  if (isEdit) data.rowIndex = form.row;
+  const btn = $('saveBtn'); btn.disabled = true; btn.textContent = 'Se salvează…';
+  try {
+    const res = await apiPost({ action:isEdit ? 'update' : 'add', data:JSON.stringify(data) });
+    if (res.success) {
+      closeM('formModal'); toast(isEdit ? 'Salvat' : 'Magazin adăugat');
+      await load();
+      const c = getCoords(data); if (c) fit([c]);
+    } else toast('Eroare: ' + res.message);
+  } catch(e) { toast('Fără conexiune. Încearcă din nou.'); }
+  finally { btn.textContent = 'Salvează'; checkForm(); }
+};
+
+function closeM(id) { $(id).classList.remove('open'); }
+$('formModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeM('formModal'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.scrim.open').forEach(s => s.classList.remove('open')); });
+
+/* ---------- navigare ---------- */
+function openNav(row) {
+  const s = stores.find(x => x.rowIndex === row), c = s && getCoords(s);
+  if (!c) return toast('Fără locație');
+  const [lat, lng] = c;
+  $('navTitle').textContent = s.name || 'Navighează';
+  $('navGoogle').href = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+  $('navWaze').href = `https://waze.com/ul?ll=${lat},${lng}&navigate=yes`;
+  const a = $('navApple'), ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  a.style.display = ios ? 'flex' : 'none';
+  if (ios) a.href = `https://maps.apple.com/?daddr=${lat},${lng}&dirflg=d`;
+  $('navModal').classList.add('open');
+}
+
+/* ---------- evenimente ---------- */
+$('list').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'), ed = e.target.closest('[data-ed]'), card = e.target.closest('.card');
+  if (go) return openNav(+go.dataset.go);
+  if (ed) return openForm('edit', +ed.dataset.ed);
+  if (card) select(+card.dataset.row);
+});
+$('chips').addEventListener('click', e => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  cityFilter = c.dataset.c; render();
+});
+$('search').addEventListener('input', render);
+$('clear').onclick = () => { $('search').value = ''; render(); $('search').focus(); };
+$('locate').onclick = () => {
+  if (!navigator.geolocation) return toast('GPS indisponibil');
+  navigator.geolocation.getCurrentPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    if (meMarker) map.removeLayer(meMarker);
+    meMarker = L.marker(ll, { icon:L.divIcon({ className:'', html:'<div class="me"></div>', iconSize:[16,16] }), interactive:false }).addTo(map);
+    fit([ll]);
+  }, err => toast('GPS: ' + err.message), { enableHighAccuracy:true, timeout:15000 });
+};
+window.addEventListener('resize', () => { if (!wide()) setSheet(snaps()[snap]); map.invalidateSize(); });
+
+initMap();
+goSnap(1);
+load();
+</script>
+</body>
+</html>
