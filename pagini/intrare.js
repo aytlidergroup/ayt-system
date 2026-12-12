@@ -1,9 +1,10 @@
 import{list,saveMany,del}from'../js/api.js';
 import{parse,sizeOf}from'../js/cod_bare.js';
 import{nd,today,beep,uid}from'../js/utile.js';
+import{scanner}from'../js/scanare.js';
 export async function render(el,u){
   const[P,S,SC]=(await Promise.all(['Produse','DimensiuniDoner','Scanari'].map(list))).map(x=>x.rows);
-  el.innerHTML='<h2>Intrare</h2><div class="glass pnl"><div class="bar"><label>Data<input type="date" id="d"></label><span class="mut gr" id="st"></span><button class="btn s" id="un">Anulează ultima</button><button class="btn p s" id="sv">Salvează acum</button></div><input id="s" class="mt" placeholder="Scanați codul…" inputmode="none" autocomplete="off"><div class="msg mt" id="m"></div></div><div class="glass pnl mt"><b>Total pe produs</b><div class="sc mt"><table class="tb" id="t"></table></div></div><div class="glass pnl mt"><b>Ultimele scanări</b><div class="sc mt"><table class="tb" id="l"></table></div></div>';
+  el.innerHTML='<h2>Intrare</h2><div class="glass pnl"><div class="bar"><label>Data<input type="date" id="d"></label><span class="mut gr" id="st"></span><button class="btn s" id="un">Anulează ultima</button><button class="btn p s" id="sv">Salvează acum</button></div><div id="sc" class="mt"></div><div class="msg mt" id="m"></div></div><div class="glass pnl mt"><b>Total pe produs</b><div class="sc mt"><table class="tb" id="t"></table></div></div><div class="glass pnl mt"><b>Ultimele scanări</b><div class="sc mt"><table class="tb" id="l"></table></div></div>';
   const $=i=>el.querySelector('#'+i),K='pend:intrare';let pend=[],busy=false,lc='',lt=0;
   try{pend=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
   const store=()=>{try{localStorage.setItem(K,JSON.stringify(pend));}catch(e){}};
@@ -26,8 +27,7 @@ export async function render(el,u){
     const sz=String(p.tip)==='doner'?sizeOf(b.kg,S):'';if(sz===null)return msg('Greutate în afara dimensiunilor ('+b.kg+' kg)',0);
     lc=v;lt=Date.now();pend.push({id:uid(),data:$('d').value,tip:'intrare',client:'',cod_bara:b.code,produs:+b.product,kg:b.kg,utilizator:u.utilizator});store();
     msg('OK · '+p.denumire+' · '+b.kg+' kg'+(sz?' · dim. '+sz:''),1);draw();}
-  const s=$('s');s.focus();s.onblur=()=>setTimeout(()=>{const a=document.activeElement;if(s.isConnected&&(!a||a===document.body))s.focus();},200);
-  s.onkeydown=e=>{if(e.key==='Enter'){scan(s.value);s.value='';}};
+  scanner($('sc'),scan);
   $('sv').onclick=flush;$('d').onchange=draw;
   $('un').onclick=async()=>{if(pend.length){pend.pop();store();draw();return;}
     const last=SC.filter(x=>x.tip==='intrare'&&nd(x.data)===$('d').value&&x.utilizator===u.utilizator).pop();if(!last)return;
