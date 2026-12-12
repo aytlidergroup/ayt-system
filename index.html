@@ -21,10 +21,10 @@
         radial-gradient(at 22% 85%, rgba(255, 149, 0, 0.18) 0px, transparent 46%),
         linear-gradient(160deg, #f2f5fa 0%, #e7edf6 55%, #dfe7f3 100%);
 
-      --glass-surface: rgba(255, 255, 255, 0.46);
-      --glass-elevated: rgba(255, 255, 255, 0.72);
-      --glass-pill: rgba(255, 255, 255, 0.58);
-      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-surface: rgba(255, 255, 255, 0.52);
+      --glass-elevated: rgba(255, 255, 255, 0.80);
+      --glass-pill: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.82);
       --glass-inner-top: rgba(255, 255, 255, 0.95);
       --glass-inner-bottom: rgba(255, 255, 255, 0.28);
       --glass-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.14), 0 4px 14px -2px rgba(15, 23, 42, 0.06);
@@ -33,10 +33,14 @@
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --accent: #007aff;
-      --accent-soft: rgba(0, 122, 255, 0.14);
+      --accent-soft: rgba(0, 122, 255, 0.13);
       --danger: #ff3b30;
       --danger-soft: rgba(255, 59, 48, 0.13);
-      --divider: rgba(15, 23, 42, 0.09);
+
+      /* خطوط جدول اکسل */
+      --excel-grid: rgba(15, 23, 42, 0.14);
+      --excel-header: rgba(219, 230, 248, 0.85);
+      --excel-zebra: rgba(255, 255, 255, 0.35);
     }
 
     /* Dark Mode صریح */
@@ -48,9 +52,9 @@
         radial-gradient(at 20% 85%, rgba(255, 159, 10, 0.15) 0px, transparent 46%),
         linear-gradient(165deg, #070a12 0%, #0d1322 55%, #090e1a 100%);
 
-      --glass-surface: rgba(22, 28, 42, 0.52);
-      --glass-elevated: rgba(38, 48, 70, 0.74);
-      --glass-pill: rgba(28, 36, 54, 0.64);
+      --glass-surface: rgba(22, 28, 42, 0.56);
+      --glass-elevated: rgba(38, 48, 70, 0.78);
+      --glass-pill: rgba(28, 36, 54, 0.68);
       --glass-border: rgba(255, 255, 255, 0.18);
       --glass-inner-top: rgba(255, 255, 255, 0.26);
       --glass-inner-bottom: rgba(255, 255, 255, 0.04);
@@ -62,10 +66,12 @@
       --accent-soft: rgba(10, 132, 255, 0.22);
       --danger: #ff453a;
       --danger-soft: rgba(255, 69, 58, 0.2);
-      --divider: rgba(255, 255, 255, 0.11);
+
+      --excel-grid: rgba(255, 255, 255, 0.15);
+      --excel-header: rgba(42, 56, 86, 0.85);
+      --excel-zebra: rgba(255, 255, 255, 0.03);
     }
 
-    /* Dark Mode خودکار وقتی روی Auto است */
     @media (prefers-color-scheme: dark) {
       html[data-theme="auto"] {
         --bg-mesh:
@@ -75,9 +81,9 @@
           radial-gradient(at 20% 85%, rgba(255, 159, 10, 0.15) 0px, transparent 46%),
           linear-gradient(165deg, #070a12 0%, #0d1322 55%, #090e1a 100%);
 
-        --glass-surface: rgba(22, 28, 42, 0.52);
-        --glass-elevated: rgba(38, 48, 70, 0.74);
-        --glass-pill: rgba(28, 36, 54, 0.64);
+        --glass-surface: rgba(22, 28, 42, 0.56);
+        --glass-elevated: rgba(38, 48, 70, 0.78);
+        --glass-pill: rgba(28, 36, 54, 0.68);
         --glass-border: rgba(255, 255, 255, 0.18);
         --glass-inner-top: rgba(255, 255, 255, 0.26);
         --glass-inner-bottom: rgba(255, 255, 255, 0.04);
@@ -89,7 +95,10 @@
         --accent-soft: rgba(10, 132, 255, 0.22);
         --danger: #ff453a;
         --danger-soft: rgba(255, 69, 58, 0.2);
-        --divider: rgba(255, 255, 255, 0.11);
+
+        --excel-grid: rgba(255, 255, 255, 0.15);
+        --excel-header: rgba(42, 56, 86, 0.85);
+        --excel-zebra: rgba(255, 255, 255, 0.03);
       }
     }
 
@@ -105,14 +114,13 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* استایل لوگو در سایدبار و صفحه لاگین */
     .sidebar-brand {
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 8px 6px 14px 6px;
       margin-bottom: 6px;
-      border-bottom: 1px solid var(--divider);
+      border-bottom: 1px solid var(--excel-grid);
     }
 
     .sidebar-brand img {
@@ -122,11 +130,6 @@
       height: auto;
       object-fit: contain;
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.22));
-      transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-    }
-
-    .sidebar-brand img:hover {
-      transform: scale(1.03);
     }
 
     .login-logo {
@@ -155,29 +158,16 @@
       background: var(--glass-pill);
       backdrop-filter: var(--glass-blur);
       -webkit-backdrop-filter: var(--glass-blur);
-      box-shadow:
-        inset 0 1px 1px var(--glass-inner-top),
-        0 8px 24px rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 1px 1px var(--glass-inner-top), 0 8px 24px rgba(0, 0, 0, 0.12);
       color: var(--text-primary);
       font-family: var(--font-apple);
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: -0.01em;
       cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), background 0.25s ease;
-    }
-
-    .theme-switcher:hover {
-      transform: scale(1.04);
-      background: var(--glass-elevated);
-    }
-
-    .theme-switcher:active {
-      transform: scale(0.96);
     }
 
     /* =========================================================================
-       DESKTOP / LAPTOP (macOS Liquid Glass Sidebar Left + Content Right)
+       DESKTOP / LAPTOP (macOS Sidebar Left + Content Right)
        ========================================================================= */
     @media (min-width: 900px) {
       html, body {
@@ -191,8 +181,8 @@
         align-items: stretch !important;
         width: 100vw !important;
         height: 100vh !important;
-        padding: 16px !important;
-        gap: 16px !important;
+        padding: 14px !important;
+        gap: 14px !important;
         overflow: hidden;
       }
 
@@ -200,39 +190,36 @@
         position: static !important;
         inset: auto !important;
         transform: none !important;
-        flex: 0 0 248px !important;
-        width: 248px !important;
-        min-width: 248px !important;
-        max-width: 248px !important;
+        flex: 0 0 235px !important;
+        width: 235px !important;
+        min-width: 235px !important;
+        max-width: 235px !important;
         height: 100% !important;
         margin: 0 !important;
-        padding: 16px 12px !important;
-        border-radius: 28px !important;
+        padding: 14px 10px !important;
+        border-radius: 26px !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-start !important;
         align-items: stretch !important;
-        gap: 6px !important;
+        gap: 5px !important;
         overflow-y: auto !important;
 
         background: var(--glass-surface) !important;
         backdrop-filter: var(--glass-blur) !important;
         -webkit-backdrop-filter: var(--glass-blur) !important;
         border: 1px solid var(--glass-border) !important;
-        box-shadow:
-          inset 0 1.2px 1px var(--glass-inner-top),
-          inset 0 -1px 1px var(--glass-inner-bottom),
-          var(--glass-shadow) !important;
+        box-shadow: inset 0 1.2px 1px var(--glass-inner-top), var(--glass-shadow) !important;
       }
 
       #app > nav.glass button {
         flex: 0 0 auto !important;
         width: 100% !important;
         height: auto !important;
-        min-height: 44px !important;
+        min-height: 42px !important;
         margin: 0 !important;
-        padding: 10px 14px !important;
-        border-radius: 16px !important;
+        padding: 9px 13px !important;
+        border-radius: 14px !important;
         border: 1px solid transparent !important;
         background: transparent !important;
         color: var(--text-primary) !important;
@@ -240,58 +227,31 @@
         flex-direction: row !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 11px !important;
+        gap: 10px !important;
         font-family: var(--font-apple) !important;
-        font-size: 14px !important;
+        font-size: 13.5px !important;
         text-align: left !important;
         cursor: pointer;
-        transition:
-          background 0.22s cubic-bezier(0.32, 0.72, 0, 1),
-          transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
-          box-shadow 0.22s ease,
-          border-color 0.22s ease;
-      }
-
-      #app > nav.glass button span {
-        font-size: 17px;
-        line-height: 1;
-        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
-      }
-
-      #app > nav.glass button b {
-        font-weight: 500;
-        letter-spacing: -0.015em;
+        transition: all 0.2s cubic-bezier(0.32, 0.72, 0, 1);
       }
 
       #app > nav.glass button:hover {
         background: var(--glass-pill) !important;
         border-color: var(--glass-border) !important;
-        transform: translateX(2px);
       }
 
       #app > nav.glass button.on {
         background: var(--glass-elevated) !important;
         border-color: var(--glass-border) !important;
         color: var(--accent) !important;
-        box-shadow:
-          inset 0 1px 1px var(--glass-inner-top),
-          0 6px 18px rgba(0, 122, 255, 0.14) !important;
-      }
-
-      #app > nav.glass button.on b {
-        font-weight: 650;
+        box-shadow: inset 0 1px 1px var(--glass-inner-top), 0 4px 14px rgba(0, 122, 255, 0.14) !important;
       }
 
       #app > nav.glass #out {
         margin-top: auto !important;
-        padding-top: 12px !important;
-        border-top: 1px solid var(--divider) !important;
-        border-radius: 16px !important;
+        padding-top: 10px !important;
+        border-top: 1px solid var(--excel-grid) !important;
         color: var(--danger) !important;
-      }
-
-      #app > nav.glass #out:hover {
-        background: var(--danger-soft) !important;
       }
 
       #app > main#v {
@@ -304,8 +264,8 @@
         height: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 20px 24px 56px 24px !important;
-        border-radius: 28px !important;
+        padding: 18px 20px 44px 20px !important;
+        border-radius: 26px !important;
         overflow-y: auto !important;
         overflow-x: auto !important;
 
@@ -313,10 +273,7 @@
         backdrop-filter: var(--glass-blur) !important;
         -webkit-backdrop-filter: var(--glass-blur) !important;
         border: 1px solid var(--glass-border) !important;
-        box-shadow:
-          inset 0 1.2px 1px var(--glass-inner-top),
-          inset 0 -1px 1px var(--glass-inner-bottom),
-          var(--glass-shadow) !important;
+        box-shadow: inset 0 1.2px 1px var(--glass-inner-top), var(--glass-shadow) !important;
       }
     }
 
@@ -331,15 +288,15 @@
       #app {
         display: block !important;
         min-height: 100dvh;
-        padding: 12px 12px calc(92px + env(safe-area-inset-bottom)) 12px !important;
+        padding: 10px 10px calc(88px + env(safe-area-inset-bottom)) 10px !important;
       }
 
       #app > main#v {
         display: block !important;
         width: 100% !important;
         margin: 0 !important;
-        padding: 14px !important;
-        border-radius: 24px !important;
+        padding: 12px !important;
+        border-radius: 22px !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch;
 
@@ -347,9 +304,7 @@
         backdrop-filter: var(--glass-blur) !important;
         -webkit-backdrop-filter: var(--glass-blur) !important;
         border: 1px solid var(--glass-border) !important;
-        box-shadow:
-          inset 0 1px 1px var(--glass-inner-top),
-          var(--glass-shadow) !important;
+        box-shadow: inset 0 1px 1px var(--glass-inner-top), var(--glass-shadow) !important;
       }
 
       #app > nav.glass {
@@ -375,10 +330,7 @@
         backdrop-filter: var(--glass-blur) !important;
         -webkit-backdrop-filter: var(--glass-blur) !important;
         border: 1px solid var(--glass-border) !important;
-        box-shadow:
-          inset 0 1.2px 1px var(--glass-inner-top),
-          inset 0 -1px 1px var(--glass-inner-bottom),
-          0 16px 36px rgba(0, 0, 0, 0.22) !important;
+        box-shadow: inset 0 1.2px 1px var(--glass-inner-top), 0 16px 36px rgba(0, 0, 0, 0.22) !important;
       }
 
       #app > nav.glass button {
@@ -395,19 +347,12 @@
         align-items: center !important;
         justify-content: center !important;
         gap: 2px !important;
-        font-family: var(--font-apple) !important;
-        transition: all 0.24s cubic-bezier(0.32, 0.72, 0, 1);
       }
 
-      #app > nav.glass button span {
-        font-size: 16px;
-        line-height: 1.05;
-      }
-
+      #app > nav.glass button span { font-size: 16px; line-height: 1.05; }
       #app > nav.glass button b {
         font-size: 10px;
         font-weight: 500;
-        letter-spacing: -0.01em;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -418,104 +363,108 @@
         background: var(--glass-elevated) !important;
         border-color: var(--glass-border) !important;
         color: var(--accent) !important;
-        transform: translateY(-2px);
-        box-shadow:
-          inset 0 1px 1px var(--glass-inner-top),
-          0 6px 14px rgba(0, 122, 255, 0.18) !important;
       }
 
-      #app > nav.glass button.on b {
-        font-weight: 700;
-      }
-
-      #app > nav.glass #out {
-        color: var(--danger) !important;
-      }
-
-      main#v table {
-        min-width: 560px;
-      }
+      #app > nav.glass #out { color: var(--danger) !important; }
     }
 
     /* =========================================================================
-       COMPACT ERP TABLE — جمع‌وجور و مرتب شبیه عکس اول + Liquid Glass
+       EXCEL SHEET MODE — تبدیل تمام لیست‌ها و کارت‌های مربع بزرگ به جدول اکسل
        ========================================================================= */
+    /* هر کانتینر کارت یا گرید داخل #v را به شکل جدول اکسل خط‌کشی‌شده درمی‌آورد */
+    main#v .excel-sheet,
     main#v table {
-      width: 100%;
+      display: table !important;
+      width: 100% !important;
       border-collapse: collapse !important;
       border-spacing: 0 !important;
-      table-layout: auto;
+      margin: 10px 0 !important;
       font-size: 12px !important;
-      line-height: 1.25 !important;
-      border-radius: 14px !important;
-      overflow: hidden;
+      line-height: 1.3 !important;
       background: var(--glass-pill) !important;
-      backdrop-filter: var(--glass-blur);
-      -webkit-backdrop-filter: var(--glass-blur);
-      border: 1px solid var(--glass-border) !important;
-      box-shadow:
-        inset 0 1px 0 var(--glass-inner-top),
-        0 8px 24px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--excel-grid) !important;
+      border-radius: 10px !important;
+      overflow: hidden;
     }
 
-    main#v thead th,
-    main#v tr:first-child th {
-      position: sticky;
-      top: 0;
-      z-index: 2;
-      padding: 6px 8px !important;
-      font-size: 11.5px !important;
-      font-weight: 700 !important;
-      white-space: nowrap;
-      text-align: left;
-      color: var(--text-primary) !important;
-      background: var(--glass-elevated) !important;
-      border-bottom: 1.5px solid var(--glass-border) !important;
-      border-right: 1px solid var(--divider);
+    /* تبدیل هر کارت/مربع بزرگ (div.card, div.item, div.box, .grid > div) به ردیف افقی اکسل */
+    main#v .excel-row,
+    main#v table tr {
+      display: table-row !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      border: none !important;
     }
 
-    main#v th:last-child,
-    main#v td:last-child {
-      border-right: none;
+    main#v .excel-row:nth-child(even),
+    main#v table tbody tr:nth-child(even) {
+      background: var(--excel-zebra) !important;
     }
 
-    main#v td {
-      padding: 4px 8px !important;
-      height: 26px;
-      font-size: 12px !important;
-      white-space: nowrap;
-      color: var(--text-primary);
-      border-bottom: 1px solid var(--divider) !important;
-      border-right: 1px solid var(--divider);
-      vertical-align: middle;
-    }
-
-    main#v tbody tr:hover td {
+    main#v .excel-row:hover,
+    main#v table tbody tr:hover {
       background: var(--accent-soft) !important;
     }
 
-    main#v input[type="text"],
-    main#v input[type="search"],
-    main#v input[type="date"],
-    main#v input[type="number"],
-    main#v select {
-      height: 30px !important;
-      padding: 4px 9px !important;
-      font-size: 12px !important;
-      border-radius: 10px !important;
-      border: 1px solid var(--glass-border) !important;
-      background: var(--glass-elevated) !important;
+    /* تبدیل هر بخش داخلی کارت به سلول اکسل کنار هم */
+    main#v .excel-cell,
+    main#v table td,
+    main#v table th {
+      display: table-cell !important;
+      padding: 5px 9px !important;
+      height: 28px !important;
+      vertical-align: middle !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+      border: 1px solid var(--excel-grid) !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
       color: var(--text-primary) !important;
-      width: auto;
-      max-width: 100%;
+      font-size: 12px !important;
     }
 
-    main#v button:not(nav button) {
-      padding: 5px 11px !important;
-      font-size: 12px !important;
+    /* ردیف سرستون اکسل */
+    main#v .excel-head .excel-cell,
+    main#v table thead th,
+    main#v table tr:first-child th {
+      background: var(--excel-header) !important;
+      font-weight: 700 !important;
+      font-size: 11.5px !important;
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      border-bottom: 1.5px solid var(--excel-grid) !important;
+    }
+
+    /* دکمه‌ها و فیلدهای داخل سلول‌های اکسل جمع‌وجور باشند */
+    main#v .excel-cell button,
+    main#v td button {
+      padding: 2px 8px !important;
+      height: 22px !important;
+      min-height: 22px !important;
+      font-size: 11px !important;
+      border-radius: 6px !important;
+      margin: 0 2px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      vertical-align: middle !important;
+    }
+
+    main#v input:not([type="checkbox"]):not([type="radio"]),
+    main#v select {
       height: 30px !important;
-      border-radius: 10px !important;
-      cursor: pointer;
+      padding: 4px 8px !important;
+      font-size: 12px !important;
+      border-radius: 8px !important;
+      border: 1px solid var(--excel-grid) !important;
+      background: var(--glass-elevated) !important;
+      color: var(--text-primary) !important;
     }
 
     .box.glass {
@@ -528,9 +477,7 @@
       backdrop-filter: var(--glass-blur) !important;
       -webkit-backdrop-filter: var(--glass-blur) !important;
       border: 1px solid var(--glass-border) !important;
-      box-shadow:
-        inset 0 1.2px 1px var(--glass-inner-top),
-        var(--glass-shadow) !important;
+      box-shadow: inset 0 1.2px 1px var(--glass-inner-top), var(--glass-shadow) !important;
     }
   </style>
 </head>
@@ -543,18 +490,14 @@
   <div id="app"><p style="text-align:center;margin-top:30vh;font-family:system-ui">Se încarcă…</p></div>
 
   <script>
-    // مدیریت حالت Light / Dark / Auto با ذخیره در localStorage
+    // سوییچر تم Light / Dark / Auto
     (() => {
       const root = document.documentElement;
       const btn = document.getElementById('themeToggle');
       const icon = document.getElementById('themeIcon');
       const label = document.getElementById('themeLabel');
       const order = ['auto', 'light', 'dark'];
-      const meta = {
-        auto:  ['🌗', 'Auto'],
-        light: ['☀️', 'Light'],
-        dark:  ['🌙', 'Dark']
-      };
+      const meta = { auto: ['🌗', 'Auto'], light: ['☀️', 'Light'], dark: ['🌙', 'Dark'] };
 
       function applyTheme(mode) {
         const valid = order.includes(mode) ? mode : 'auto';
@@ -563,20 +506,70 @@
         icon.textContent = meta[valid][0];
         label.textContent = meta[valid][1];
       }
-
       applyTheme(localStorage.getItem('lg_theme_mode') || 'auto');
-
       btn.addEventListener('click', () => {
         const current = root.getAttribute('data-theme') || 'auto';
-        const next = order[(order.indexOf(current) + 1) % order.length];
-        applyTheme(next);
+        applyTheme(order[(order.indexOf(current) + 1) % order.length]);
       });
     })();
+
+    // =========================================================================
+    // مبدل هوشمند خودکار: تبدیل کارت‌ها و مربع‌های بزرگ همه صفحات به ردیف‌های اکسل
+    // بدون از بین رفتن کلیک‌ها و رویدادهای JS ماژول‌ها
+    // =========================================================================
+    function convertCardsToExcel(container) {
+      if (!container) return;
+
+      // پیدا کردن کانتینرهایی که چند کارت هم‌شکل دارند (مثل لیست سفارش‌ها، فاکتورها، انبار و...)
+      const candidates = container.querySelectorAll('div, section, ul');
+      candidates.forEach(list => {
+        if (list.dataset.excelDone || list.closest('table')) return;
+
+        // فرزندان مستقیم که کارت محسوب می‌شوند
+        const items = Array.from(list.children).filter(el =>
+          ['DIV', 'LI', 'ARTICLE'].includes(el.tagName) &&
+          !el.querySelector('table') &&
+          !el.matches('input, select, button, h1, h2, h3')
+        );
+
+        // اگر حداقل ۲ کارت هم‌تراز وجود داشته باشد و خودشان فرم ورودی اصلی نباشند
+        if (items.length >= 2) {
+          const looksLikeCards = items.every(it =>
+            it.children.length >= 2 || it.className.match(/card|item|row|box|grid|elem/i)
+          );
+          // جلوگیری از تبدیل نوار فیلتر بالای صفحه به جدول
+          const isFilterBar = items.every(it => it.querySelector('input, select') && !it.querySelector('b, strong, span'));
+
+          if (looksLikeCards && !isFilterBar) {
+            list.dataset.excelDone = '1';
+            list.classList.add('excel-sheet');
+
+            items.forEach((card, idx) => {
+              card.classList.add('excel-row');
+              if (idx === 0 && card.querySelectorAll('th, strong, b').length === card.children.length && !card.querySelector('button')) {
+                card.classList.add('excel-head');
+              }
+
+              // اگر متن‌های بدون تگ یا المان‌های داخلی داخل کارت هستند، هر کدام را سلول اکسل کن
+              Array.from(card.childNodes).forEach(node => {
+                if (node.nodeType === 3 && node.textContent.trim()) {
+                  const span = document.createElement('span');
+                  span.textContent = node.textContent.trim();
+                  span.className = 'excel-cell';
+                  card.replaceChild(span, node);
+                } else if (node.nodeType === 1) {
+                  node.classList.add('excel-cell');
+                }
+              });
+            });
+          }
+        }
+      });
+    }
   </script>
 
   <script type="module">
     const LOGO_URL = './Ayt-Halal-web-logo.png';
-
     const app = document.getElementById('app'), $ = i => document.getElementById(i);
     let api;
     try {
@@ -625,6 +618,7 @@
       $('p').onkeydown = e => { if (e.key === 'Enter') go(); };
     }
 
+    let observer;
     function start() {
       const u = me();
       if (!u || u.pagini === undefined) {
@@ -641,6 +635,12 @@
           '<button id="out"><span>↩︎</span><b>Ieși</b></button>' +
         '</nav><main id="v"></main>';
 
+      // زیر نظر گرفتن تغییرات داخل #v (مثل فیلتر کردن یا جستجو) برای تبدیل خودکار به جدول اکسل
+      const v = $('v');
+      if (observer) observer.disconnect();
+      observer = new MutationObserver(() => convertCardsToExcel(v));
+      observer.observe(v, { childList: true, subtree: true });
+
       $('out').onclick = logout;
       app.querySelectorAll('nav [data-k]').forEach(b => b.onclick = () => open(b.dataset.k));
       const h = location.hash.slice(1);
@@ -656,6 +656,7 @@
         const m = await import('./pagini/' + k + '.js');
         v.textContent = '';
         await m.render(v, me());
+        convertCardsToExcel(v);
       } catch (x) {
         v.innerHTML = '<p class="err">' + (/module|import|fetch/i.test(x.message) ? 'Această secțiune nu este încă disponibilă.' : x.message) + '</p>';
       }
