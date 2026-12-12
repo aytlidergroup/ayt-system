@@ -1,5 +1,5 @@
 // Google Sheet > Extensions > Apps Script. Rulați setup() o dată, apoi Deploy > Web app (Anyone)
-const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','sofer'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],Retete:['produs','ingredient','cantitate_unitate'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator']};
+const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','sofer'],ProduseClient:['id','client','produs'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],Retete:['produs','ingredient','cantitate_unitate'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator'],Plan:['id','saptamana','produs','dimensiune','cantitate']};
 function setup(){const ss=SpreadsheetApp.getActive();
  for(const k in SCHEMA){const s=ss.getSheetByName(k)||ss.insertSheet(k);if(s.getLastRow()===0)s.appendRow(SCHEMA[k]);}
  const u=ss.getSheetByName('Utilizatori');if(u.getLastRow()<2)u.appendRow(['admin','1234','admin','*','*']);
@@ -12,18 +12,30 @@ function rows_(n){const s=SpreadsheetApp.getActive().getSheetByName(n),v=s.getDa
 function route(q){
  if(q.action==='login'){const u=rows_('Utilizatori').rows.find(r=>String(r.utilizator)===String(q.username)&&String(r.parola)===String(q.password));
   if(!u)throw new Error('Utilizator sau parolă greșită');
-  const user={utilizator:u.utilizator,rol:u.rol,pagini:String(u.pagini),scriere:String(u.scriere)},t=Utilizator_token_();
-  CacheService.getScriptCache().put(t,JSON.stringify(user),21600);return{token:t,user};}
- const raw=CacheService.getScriptCache().get(q.token);if(!raw)throw new Error('Autentificare necesară din nou');
- const me=JSON.parse(raw),adm=me.rol==='admin';
+  return{token:mk_(u),user:usr_(u)};}
+ const me=usr_(chk_(q.token)),adm=me.rol==='admin';
+ if(q.action==='me')return{user:me};
  if(!SCHEMA[q.sheet])throw new Error('Tabel invalid');
  if(q.action==='list'){if(q.sheet==='Utilizatori'&&!adm)throw new Error('Nu aveți permisiunea');const r=rows_(q.sheet);return{headers:r.h,rows:r.rows};}
  const can=adm||(['save','saveMany'].includes(q.action)&&['*',...me.scriere.split(',')].includes(q.sheet)&&me.scriere!=='');
  if(!can)throw new Error('Nu aveți permisiunea');
  const r=rows_(q.sheet);
- if(q.action==='saveMany'){const a=q.rows.map(o=>r.h.map(k=>o[k]??''));if(a.length)r.s.getRange(r.s.getLastRow()+1,1,a.length,r.h.length).setValues(a);return{ok:a.length};}
+ if(q.action==='saveMany'){const ix={};r.rows.forEach((x,i)=>ix[String(x[r.h[0]])]=i);const add=[];
+  q.rows.forEach(o=>{const a=r.h.map(k=>o[k]??''),i=ix[String(o[r.h[0]])];if(i===undefined)add.push(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);});
+  if(add.length)r.s.getRange(r.s.getLastRow()+1,1,add.length,r.h.length).setValues(add);return{ok:q.rows.length};}
  const k0=r.h[0],key=q.action==='save'?q.row[k0]:q.key,i=r.rows.findIndex(x=>String(x[k0])===String(key));
  if(q.action==='save'){const a=r.h.map(k=>q.row[k]??'');if(i<0)r.s.appendRow(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);return{ok:1};}
  if(q.action==='del'){if(i>=0)r.s.deleteRow(i+2);return{ok:1};}
  throw new Error('Operațiune invalidă');}
-function Utilizator_token_(){return Utilities.getUuid();}
+// ===== Sesiune persistentă: token semnat (HMAC), valabil ZILE zile; se invalidează dacă se schimbă parola =====
+const ZILE=30;
+function secret_(){const p=PropertiesService.getScriptProperties();let s=p.getProperty('SECRET');if(!s){s=Utilities.getUuid()+Utilities.getUuid();p.setProperty('SECRET',s);}return s;}
+function sign_(t){return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(t,secret_()));}
+function hp_(p){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(p))).slice(0,10);}
+function usr_(u){return{utilizator:u.utilizator,rol:u.rol,pagini:String(u.pagini),scriere:String(u.scriere)};}
+function mk_(u){const pl=Utilities.base64EncodeWebSafe(JSON.stringify({u:String(u.utilizator),h:hp_(u.parola),e:Date.now()+ZILE*864e5}));return pl+'.'+sign_(pl);}
+function chk_(t){const bad=()=>new Error('Autentificare necesară din nou'),[a,b]=String(t||'').split('.');if(!a||!b||sign_(a)!==b)throw bad();
+ const pl=JSON.parse(Utilities.newBlob(Utilities.base64DecodeWebSafe(a)).getDataAsString());if(pl.e<Date.now())throw bad();
+ const c=CacheService.getScriptCache(),k='u:'+pl.u;let u=c.get(k);u=u?JSON.parse(u):null;
+ if(!u){u=rows_('Utilizatori').rows.find(r=>String(r.utilizator)===pl.u);if(u)c.put(k,JSON.stringify(u),60);}
+ if(!u||hp_(u.parola)!==pl.h)throw bad();return u;}

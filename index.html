@@ -9,9 +9,9 @@ const N={iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','C
 const SUB=[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Retete','Rețete'],['Utilizatori','Utilizatori']];
 let ok=[],lastSub='Produse',req=0;
 function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
-  const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){sessionStorage.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/api.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/api.js':x.message;}};
+  const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){api.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/api.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/api.js':x.message;}};
   $('go').onclick=go;$('p').onkeydown=e=>{if(e.key==='Enter')go();};}
-function start(){const u=me();if(!u||u.pagini===undefined){sessionStorage.clear();return loginView();}
+function start(){const u=me();if(!u||u.pagini===undefined){api.clear();return loginView();}
   const all=u.rol==='admin'||u.pagini==='*';ok=Object.keys(N).filter(k=>k==='admin'?u.rol==='admin':all||u.pagini.split(',').includes(k));
   const items=ok.map(k=>'<button class="mi" data-k="'+k+'"><span>'+N[k][0]+'</span><b>'+N[k][1]+'</b></button>'+(k==='admin'?'<div class="sub" id="sub" hidden>'+SUB.map(s=>'<button class="mi" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>':'')).join('');
   app.innerHTML='<div id="bd"></div><aside id="sb" class="glass"><img class="lg" src="logo.png" alt="" onerror="this.remove()">'+items+'<button class="mi out" id="out"><span>↩︎</span><b>Ieși</b></button></aside><div id="ct"><header id="tp" class="glass"><button class="btn s" id="mn">☰</button><b id="tt"></b></header><main id="v"></main></div>';
@@ -30,5 +30,5 @@ async function route(){const[k0,s0]=location.hash.slice(1).split('/'),k=ok.inclu
   if(!ex){v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Această secțiune nu este încă disponibilă.';return;}
   try{const m=await import('./pagini/'+k+'.js');if(my!==req)return;v.textContent='';await m.render(v,me(),s);}
   catch(x){if(my!==req)return;v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Eroare la încărcarea paginii „'+k+'”: '+x.message+' — verificați că toate fișierele din js/ și pagini/ sunt încărcate (inclusiv js/cautare.js).';}}
-me()?start():loginView();
+(async()=>{if(!me())return loginView();try{await api.refresh();start();}catch(e){if(/Autentificare/.test(e.message)){api.clear();loginView();}else start();}})();
 </script></body></html>
