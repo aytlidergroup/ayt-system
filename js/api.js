@@ -1,5 +1,5 @@
 // تنها فایلی که به دیتابیس وصل است. برای MySQL فقط همین فایل (و سمت سرور) عوض می‌شود.
-export const URL='PUT_APPS_SCRIPT_WEB_APP_URL_HERE';
+export const URL='https://script.google.com/macros/s/AKfycbxOz3lFuGpuWBRd0eWzHO5u85Nwg9L_YXJYmEeNohAOegCJd43v_5UEMGtxFaHTAoCT/exec';
 let token=localStorage.getItem('t')||'';
 export async function call(action,data={}){
   const r=await fetch(URL,{method:'POST',body:JSON.stringify({action,token,...data})});
