@@ -361,3 +361,20 @@ summary{list-style:none}summary::-webkit-details-marker{display:none}summary.btn
     box-shadow: 0 6px 16px rgba(143, 45, 40, 0.28);
   }
 }
+@media (min-width: 900px) {
+  body {
+    background:
+      radial-gradient(circle at 15% 20%, rgba(99, 179, 237, 0.35), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(183, 148, 244, 0.32), transparent 45%),
+      linear-gradient(135deg, #e9eff7, #dce5f2);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    body {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(56, 139, 253, 0.25), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(138, 92, 246, 0.24), transparent 45%),
+        linear-gradient(135deg, #0b101b, #141c2e);
+    }
+  }
+}
