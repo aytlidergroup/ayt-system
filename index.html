@@ -7,7 +7,7 @@ let api;try{api=await import('./js/api.js');}catch(e){app.innerHTML='<div class=
 const{login,me,logout}=api;
 const N={iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],plan:['📅','Plan'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
 const SUB=[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Retete','Rețete'],['Utilizatori','Utilizatori']];
-const BUILT=['iesire','comenzi','facturi','admin'];
+const BUILT=['iesire','intrare','comenzi','facturi','admin'];
 let ok=[],lastSub='Produse',req=0;
 function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
   const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){sessionStorage.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/api.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/api.js':x.message;}};
