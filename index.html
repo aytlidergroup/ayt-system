@@ -13,7 +13,6 @@
     :root {
       --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
 
-      /* Light Mode */
       --bg-mesh:
         radial-gradient(at 8% 12%, rgba(0, 122, 255, 0.24) 0px, transparent 48%),
         radial-gradient(at 92% 18%, rgba(175, 82, 222, 0.20) 0px, transparent 45%),
@@ -22,9 +21,9 @@
         linear-gradient(160deg, #f2f5fa 0%, #e7edf6 55%, #dfe7f3 100%);
 
       --glass-surface: rgba(255, 255, 255, 0.52);
-      --glass-elevated: rgba(255, 255, 255, 0.80);
-      --glass-pill: rgba(255, 255, 255, 0.65);
-      --glass-border: rgba(255, 255, 255, 0.82);
+      --glass-elevated: rgba(255, 255, 255, 0.82);
+      --glass-pill: rgba(255, 255, 255, 0.66);
+      --glass-border: rgba(255, 255, 255, 0.84);
       --glass-inner-top: rgba(255, 255, 255, 0.95);
       --glass-inner-bottom: rgba(255, 255, 255, 0.28);
       --glass-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.14), 0 4px 14px -2px rgba(15, 23, 42, 0.06);
@@ -33,17 +32,15 @@
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --accent: #007aff;
-      --accent-soft: rgba(0, 122, 255, 0.13);
+      --accent-soft: rgba(0, 122, 255, 0.12);
       --danger: #ff3b30;
       --danger-soft: rgba(255, 59, 48, 0.13);
 
-      /* خطوط جدول اکسل */
-      --excel-grid: rgba(15, 23, 42, 0.14);
-      --excel-header: rgba(219, 230, 248, 0.85);
-      --excel-zebra: rgba(255, 255, 255, 0.35);
+      --win-line: rgba(15, 23, 42, 0.10);
+      --win-header: rgba(255, 255, 255, 0.72);
+      --win-hover: rgba(0, 122, 255, 0.11);
     }
 
-    /* Dark Mode صریح */
     html[data-theme="dark"] {
       --bg-mesh:
         radial-gradient(at 12% 14%, rgba(10, 132, 255, 0.26) 0px, transparent 48%),
@@ -67,9 +64,9 @@
       --danger: #ff453a;
       --danger-soft: rgba(255, 69, 58, 0.2);
 
-      --excel-grid: rgba(255, 255, 255, 0.15);
-      --excel-header: rgba(42, 56, 86, 0.85);
-      --excel-zebra: rgba(255, 255, 255, 0.03);
+      --win-line: rgba(255, 255, 255, 0.10);
+      --win-header: rgba(34, 44, 66, 0.78);
+      --win-hover: rgba(10, 132, 255, 0.18);
     }
 
     @media (prefers-color-scheme: dark) {
@@ -96,9 +93,9 @@
         --danger: #ff453a;
         --danger-soft: rgba(255, 69, 58, 0.2);
 
-        --excel-grid: rgba(255, 255, 255, 0.15);
-        --excel-header: rgba(42, 56, 86, 0.85);
-        --excel-zebra: rgba(255, 255, 255, 0.03);
+        --win-line: rgba(255, 255, 255, 0.10);
+        --win-header: rgba(34, 44, 66, 0.78);
+        --win-hover: rgba(10, 132, 255, 0.18);
       }
     }
 
@@ -111,7 +108,6 @@
       color: var(--text-primary);
       background: var(--bg-mesh) fixed;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
 
     .sidebar-brand {
@@ -120,7 +116,7 @@
       justify-content: center;
       padding: 8px 6px 14px 6px;
       margin-bottom: 6px;
-      border-bottom: 1px solid var(--excel-grid);
+      border-bottom: 1px solid var(--win-line);
     }
 
     .sidebar-brand img {
@@ -143,7 +139,6 @@
       filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.22));
     }
 
-    /* دکمه سوییچ تم Light / Dark / Auto */
     .theme-switcher {
       position: fixed;
       top: max(12px, env(safe-area-inset-top));
@@ -170,10 +165,7 @@
        DESKTOP / LAPTOP (macOS Sidebar Left + Content Right)
        ========================================================================= */
     @media (min-width: 900px) {
-      html, body {
-        height: 100%;
-        overflow: hidden;
-      }
+      html, body { height: 100%; overflow: hidden; }
 
       #app {
         display: flex !important;
@@ -190,10 +182,10 @@
         position: static !important;
         inset: auto !important;
         transform: none !important;
-        flex: 0 0 235px !important;
-        width: 235px !important;
-        min-width: 235px !important;
-        max-width: 235px !important;
+        flex: 0 0 232px !important;
+        width: 232px !important;
+        min-width: 232px !important;
+        max-width: 232px !important;
         height: 100% !important;
         margin: 0 !important;
         padding: 14px 10px !important;
@@ -250,7 +242,7 @@
       #app > nav.glass #out {
         margin-top: auto !important;
         padding-top: 10px !important;
-        border-top: 1px solid var(--excel-grid) !important;
+        border-top: 1px solid var(--win-line) !important;
         color: var(--danger) !important;
       }
 
@@ -264,7 +256,7 @@
         height: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 18px 20px 44px 20px !important;
+        padding: 16px 18px 40px 18px !important;
         border-radius: 26px !important;
         overflow-y: auto !important;
         overflow-x: auto !important;
@@ -281,9 +273,7 @@
        MOBILE (iOS Liquid Glass Floating Bottom Dock)
        ========================================================================= */
     @media (max-width: 899px) {
-      #app > nav.glass .sidebar-brand {
-        display: none !important;
-      }
+      #app > nav.glass .sidebar-brand { display: none !important; }
 
       #app {
         display: block !important;
@@ -295,7 +285,7 @@
         display: block !important;
         width: 100% !important;
         margin: 0 !important;
-        padding: 12px !important;
+        padding: 10px !important;
         border-radius: 22px !important;
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch;
@@ -369,91 +359,93 @@
     }
 
     /* =========================================================================
-       EXCEL SHEET MODE — تبدیل تمام لیست‌ها و کارت‌های مربع بزرگ به جدول اکسل
+       WINDOWS DETAILS LIST — هر مربع/کارت تبدیل به یک سطر تک‌خطی در جدول
        ========================================================================= */
-    /* هر کانتینر کارت یا گرید داخل #v را به شکل جدول اکسل خط‌کشی‌شده درمی‌آورد */
-    main#v .excel-sheet,
+    main#v .win-details-table,
     main#v table {
-      display: table !important;
       width: 100% !important;
       border-collapse: collapse !important;
       border-spacing: 0 !important;
-      margin: 10px 0 !important;
-      font-size: 12px !important;
-      line-height: 1.3 !important;
+      font-size: 12.5px !important;
+      line-height: 1.2 !important;
       background: var(--glass-pill) !important;
-      border: 1px solid var(--excel-grid) !important;
-      border-radius: 10px !important;
+      border: 1px solid var(--win-line) !important;
+      border-radius: 12px !important;
       overflow: hidden;
     }
 
-    /* تبدیل هر کارت/مربع بزرگ (div.card, div.item, div.box, .grid > div) به ردیف افقی اکسل */
-    main#v .excel-row,
-    main#v table tr {
-      display: table-row !important;
-      width: 100% !important;
-      margin: 0 !important;
-      padding: 0 !important;
-      border-radius: 0 !important;
-      box-shadow: none !important;
-      background: transparent !important;
-      border: none !important;
-    }
-
-    main#v .excel-row:nth-child(even),
-    main#v table tbody tr:nth-child(even) {
-      background: var(--excel-zebra) !important;
-    }
-
-    main#v .excel-row:hover,
-    main#v table tbody tr:hover {
-      background: var(--accent-soft) !important;
-    }
-
-    /* تبدیل هر بخش داخلی کارت به سلول اکسل کنار هم */
-    main#v .excel-cell,
-    main#v table td,
-    main#v table th {
-      display: table-cell !important;
-      padding: 5px 9px !important;
-      height: 28px !important;
-      vertical-align: middle !important;
-      text-align: left !important;
-      white-space: nowrap !important;
-      border: 1px solid var(--excel-grid) !important;
-      border-radius: 0 !important;
-      margin: 0 !important;
-      box-shadow: none !important;
-      background: transparent !important;
-      color: var(--text-primary) !important;
-      font-size: 12px !important;
-    }
-
-    /* ردیف سرستون اکسل */
-    main#v .excel-head .excel-cell,
-    main#v table thead th,
+    /* هدر ستون‌ها مثل Windows Details */
+    main#v .win-details-head,
+    main#v thead th,
     main#v table tr:first-child th {
-      background: var(--excel-header) !important;
-      font-weight: 700 !important;
+      background: var(--win-header) !important;
       font-size: 11.5px !important;
+      font-weight: 700 !important;
+      color: var(--text-secondary) !important;
+      text-align: left !important;
+      padding: 6px 10px !important;
+      border-bottom: 1px solid var(--win-line) !important;
+      border-right: 1px solid var(--win-line) !important;
+      white-space: nowrap !important;
       position: sticky;
       top: 0;
-      z-index: 3;
-      border-bottom: 1.5px solid var(--excel-grid) !important;
+      z-index: 2;
     }
 
-    /* دکمه‌ها و فیلدهای داخل سلول‌های اکسل جمع‌وجور باشند */
-    main#v .excel-cell button,
+    /* هر کارت/مربع دقیقاً یک سطر تک‌خطی زیر هم */
+    main#v .win-details-row,
+    main#v tbody tr {
+      height: 30px !important;
+      max-height: 30px !important;
+      background: transparent !important;
+      transition: background 0.14s ease;
+    }
+
+    main#v .win-details-row:hover,
+    main#v tbody tr:hover {
+      background: var(--win-hover) !important;
+    }
+
+    /* هر آیتم داخل مربع دقیقاً یک ستون کنار هم در همان یک سطر */
+    main#v .win-details-cell,
+    main#v td {
+      padding: 4px 10px !important;
+      height: 30px !important;
+      max-height: 30px !important;
+      vertical-align: middle !important;
+      white-space: nowrap !important;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-bottom: 1px solid var(--win-line) !important;
+      border-right: 1px solid var(--win-line) !important;
+      color: var(--text-primary) !important;
+      font-size: 12.5px !important;
+    }
+
+    main#v .win-details-cell *,
+    main#v td * {
+      display: inline !important;
+      margin: 0 3px 0 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      font-size: 12.5px !important;
+      white-space: nowrap !important;
+    }
+
+    main#v .win-details-cell button,
     main#v td button {
-      padding: 2px 8px !important;
-      height: 22px !important;
-      min-height: 22px !important;
-      font-size: 11px !important;
-      border-radius: 6px !important;
-      margin: 0 2px !important;
       display: inline-flex !important;
       align-items: center !important;
-      vertical-align: middle !important;
+      justify-content: center !important;
+      padding: 2px 8px !important;
+      height: 22px !important;
+      font-size: 11px !important;
+      border-radius: 6px !important;
+      background: var(--glass-elevated) !important;
+      border: 1px solid var(--win-line) !important;
+      cursor: pointer;
     }
 
     main#v input:not([type="checkbox"]):not([type="radio"]),
@@ -462,7 +454,7 @@
       padding: 4px 8px !important;
       font-size: 12px !important;
       border-radius: 8px !important;
-      border: 1px solid var(--excel-grid) !important;
+      border: 1px solid var(--win-line) !important;
       background: var(--glass-elevated) !important;
       color: var(--text-primary) !important;
     }
@@ -514,55 +506,93 @@
     })();
 
     // =========================================================================
-    // مبدل هوشمند خودکار: تبدیل کارت‌ها و مربع‌های بزرگ همه صفحات به ردیف‌های اکسل
-    // بدون از بین رفتن کلیک‌ها و رویدادهای JS ماژول‌ها
+    // تبدیل هر مربع/کارت (مشتری، سفارش، کالا...) به یک سطر (<tr class="win-details-row">)
+    // درون یک جدول واقعی (<table class="win-details-table">) مثل Windows Details
+    // با حفظ کامل event listenerهای اصلی المان‌ها
     // =========================================================================
-    function convertCardsToExcel(container) {
-      if (!container) return;
+    function transformToWindowsDetails(rootEl) {
+      if (!rootEl) return;
 
-      // پیدا کردن کانتینرهایی که چند کارت هم‌شکل دارند (مثل لیست سفارش‌ها، فاکتورها، انبار و...)
-      const candidates = container.querySelectorAll('div, section, ul');
-      candidates.forEach(list => {
-        if (list.dataset.excelDone || list.closest('table')) return;
+      // اگر قبلاً جدول واقعی وجود دارد، فقط کلاس‌های مرتب‌سازی را رویش اعمال کن
+      rootEl.querySelectorAll('table').forEach(tbl => {
+        tbl.classList.add('win-details-table');
+      });
 
-        // فرزندان مستقیم که کارت محسوب می‌شوند
-        const items = Array.from(list.children).filter(el =>
+      const containers = rootEl.querySelectorAll('div, section, ul');
+      containers.forEach(list => {
+        if (list.dataset.winDetailsDone || list.closest('table')) return;
+
+        const cardNodes = Array.from(list.children).filter(el =>
           ['DIV', 'LI', 'ARTICLE'].includes(el.tagName) &&
           !el.querySelector('table') &&
-          !el.matches('input, select, button, h1, h2, h3')
+          !el.matches('input, select, button, h1, h2, h3, h4, form')
         );
 
-        // اگر حداقل ۲ کارت هم‌تراز وجود داشته باشد و خودشان فرم ورودی اصلی نباشند
-        if (items.length >= 2) {
-          const looksLikeCards = items.every(it =>
-            it.children.length >= 2 || it.className.match(/card|item|row|box|grid|elem/i)
+        if (cardNodes.length >= 2) {
+          const isFilterRow = cardNodes.every(el =>
+            el.querySelector('input, select') && !el.querySelector('b, strong, span, p')
           );
-          // جلوگیری از تبدیل نوار فیلتر بالای صفحه به جدول
-          const isFilterBar = items.every(it => it.querySelector('input, select') && !it.querySelector('b, strong, span'));
+          if (isFilterRow) return;
 
-          if (looksLikeCards && !isFilterBar) {
-            list.dataset.excelDone = '1';
-            list.classList.add('excel-sheet');
+          list.dataset.winDetailsDone = '1';
 
-            items.forEach((card, idx) => {
-              card.classList.add('excel-row');
-              if (idx === 0 && card.querySelectorAll('th, strong, b').length === card.children.length && !card.querySelector('button')) {
-                card.classList.add('excel-head');
-              }
+          const table = document.createElement('table');
+          table.className = 'win-details-table';
+          const tbody = document.createElement('tbody');
 
-              // اگر متن‌های بدون تگ یا المان‌های داخلی داخل کارت هستند، هر کدام را سلول اکسل کن
-              Array.from(card.childNodes).forEach(node => {
-                if (node.nodeType === 3 && node.textContent.trim()) {
-                  const span = document.createElement('span');
-                  span.textContent = node.textContent.trim();
-                  span.className = 'excel-cell';
-                  card.replaceChild(span, node);
-                } else if (node.nodeType === 1) {
-                  node.classList.add('excel-cell');
-                }
-              });
-            });
+          // تشخیص تعداد حداکثری ستون‌ها برای ساخت هدر ستون‌ها مثل Windows Details
+          let maxCols = 0;
+          const rowsData = cardNodes.map(card => {
+            // تکه‌های درونی کارت که هر کدام یک ستون در سطر می‌شوند
+            let parts = Array.from(card.children);
+            if (parts.length === 0 && card.textContent.trim()) {
+              const s = document.createElement('span');
+              s.textContent = card.textContent.trim();
+              parts = [s];
+            }
+            if (parts.length > maxCols) maxCols = parts.length;
+            return { originalCard: card, parts };
+          });
+
+          if (maxCols >= 1) {
+            const thead = document.createElement('thead');
+            const headTr = document.createElement('tr');
+            for (let c = 0; c < maxCols; c++) {
+              const th = document.createElement('th');
+              th.textContent = `Coloană ${c + 1}`;
+              headTr.appendChild(th);
+            }
+            thead.appendChild(headTr);
+            table.appendChild(thead);
           }
+
+          rowsData.forEach(({ originalCard, parts }) => {
+            const tr = document.createElement('tr');
+            tr.className = 'win-details-row';
+
+            // انتقال event listenerها و کلیک‌های کارت اصلی به سطر جدول
+            tr.addEventListener('click', (ev) => {
+              if (ev.target.closest('button, a, input, select')) return;
+              originalCard.click();
+            });
+
+            for (let c = 0; c < maxCols; c++) {
+              const td = document.createElement('td');
+              td.className = 'win-details-cell';
+              if (parts[c]) {
+                // انتقال مستقیم نود اصلی (نه clone) تا تمام event listenerهای داخلی حفظ شوند
+                td.appendChild(parts[c]);
+              }
+              tr.appendChild(td);
+            }
+
+            // مخفی نگه داشتن کارت خام اصلی بدون حذف از DOM
+            originalCard.style.display = 'none';
+            tbody.appendChild(tr);
+          });
+
+          table.appendChild(tbody);
+          list.appendChild(table);
         }
       });
     }
@@ -635,10 +665,9 @@
           '<button id="out"><span>↩︎</span><b>Ieși</b></button>' +
         '</nav><main id="v"></main>';
 
-      // زیر نظر گرفتن تغییرات داخل #v (مثل فیلتر کردن یا جستجو) برای تبدیل خودکار به جدول اکسل
       const v = $('v');
       if (observer) observer.disconnect();
-      observer = new MutationObserver(() => convertCardsToExcel(v));
+      observer = new MutationObserver(() => transformToWindowsDetails(v));
       observer.observe(v, { childList: true, subtree: true });
 
       $('out').onclick = logout;
@@ -656,7 +685,7 @@
         const m = await import('./pagini/' + k + '.js');
         v.textContent = '';
         await m.render(v, me());
-        convertCardsToExcel(v);
+        transformToWindowsDetails(v);
       } catch (x) {
         v.innerHTML = '<p class="err">' + (/module|import|fetch/i.test(x.message) ? 'Această secțiune nu este încă disponibilă.' : x.message) + '</p>';
       }
