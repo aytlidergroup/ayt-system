@@ -7,6 +7,7 @@ let api;try{api=await import('./js/api.js');}catch(e){app.innerHTML='<div class=
 const{login,me,logout}=api;
 const N={iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],plan:['📅','Plan'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
 const SUB=[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Retete','Rețete'],['Utilizatori','Utilizatori']];
+const BUILT=['iesire','comenzi','facturi','admin'];
 let ok=[],lastSub='Produse',req=0;
 function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
   const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){sessionStorage.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/api.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/api.js':x.message;}};
@@ -26,7 +27,8 @@ async function route(){const[k0,s0]=location.hash.slice(1).split('/'),k=ok.inclu
   const sb=$('sub');if(sb){sb.hidden=k!=='admin';sb.querySelectorAll('[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===s));}
   $('tt').textContent=k==='admin'?'Admin · '+SUB.find(x=>x[0]===s)[1]:N[k][1];
   const v=$('v'),my=++req;v.textContent='…';
+  if(!BUILT.includes(k)){v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Această secțiune nu este încă disponibilă.';return;}
   try{const m=await import('./pagini/'+k+'.js');if(my!==req)return;v.textContent='';await m.render(v,me(),s);}
-  catch(x){if(my!==req)return;v.innerHTML='<p class="err"></p>';v.firstChild.textContent=/module|import|fetch/i.test(x.message)?'Această secțiune nu este încă disponibilă.':x.message;}}
+  catch(x){if(my!==req)return;v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Eroare la încărcarea paginii „'+k+'”: '+x.message+' — verificați că toate fișierele din js/ și pagini/ sunt încărcate (inclusiv js/cautare.js).';}}
 me()?start():loginView();
 </script></body></html>
