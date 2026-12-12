@@ -1,4 +1,4 @@
-import{list,saveMany}from'../js/api.js';
+import{list,save,saveMany}from'../js/api.js';
 import{parse,sizeOf}from'../js/cod_bare.js';
 import{nd,today,beep,uid}from'../js/utile.js';
 export async function render(el,u){
@@ -13,12 +13,19 @@ export async function render(el,u){
     return{prod:+o.produs,sz,name:p.denumire||o.produs,need:+o.cantitate,kg:o.unitate==='kg',lbl:dn?'buc · '+sz+' kg':o.unitate};});
   const got=l=>scans.filter(s=>s.prod===l.prod&&s.sz===l.sz).reduce((a,s)=>a+(l.kg?s.kg:1),0);
   function pick(n){cust=n;scans=[];$('cu').innerHTML='';
-    $('w').innerHTML='<div class="card glass"><h3 style="margin:0"></h3><input id="s" placeholder="Scanați codul…" inputmode="none" autocomplete="off"><div class="msg" id="m"></div><div id="ls"></div><div class="row"><button class="btn" id="bk">Înapoi</button><button class="btn p" id="fin">Finalizează</button></div></div>';
-    $('w').querySelector('h3').textContent=n;draw();const s=$('s');s.focus();s.onblur=()=>setTimeout(()=>s.isConnected&&s.focus(),200);
+    $('w').innerHTML='<div class="card glass"><h3 style="margin:0"></h3><input id="s" placeholder="Scanați codul…" inputmode="none" autocomplete="off"><div class="msg" id="m"></div><div id="ls"></div><details id="ad"><summary class="btn">+ Adaugă produs în comandă</summary><div class="card glass mt"><label>Produs<select id="ap"></select></label><label id="aszl">Dimensiune (kg)<select id="asz"></select></label><label>Cantitate<input id="aq" type="number" inputmode="decimal" min="0" step="any"></label><button class="btn p" id="aadd">Adaugă</button></div></details><div class="row mt"><button class="btn" id="bk">Înapoi</button><button class="btn p" id="fin">Finalizează</button></div></div>';
+    $('w').querySelector('h3').textContent=n;draw();const s=$('s');s.focus();s.onblur=()=>setTimeout(()=>{const a=document.activeElement;if(s.isConnected&&(!a||a===document.body))s.focus();},200);
     s.onkeydown=e=>{if(e.key==='Enter'){scan(s.value);s.value='';}};
+    const ap=$('ap'),pr=()=>P.find(x=>+x.cod===+ap.value)||{};
+    ap.innerHTML=P.map(x=>`<option value="${x.cod}">${x.denumire}</option>`).join('');$('asz').innerHTML=S.map(x=>`<option>${x.dimensiune}</option>`).join('');
+    const sync=()=>{$('aszl').style.display=String(pr().tip)==='doner'?'':'none';};ap.onchange=sync;sync();
+    $('aadd').onclick=async()=>{const q=+$('aq').value;if(!(q>0))return msg('Introduceți cantitatea',0);
+      const t=String(pr().tip),o={id:uid(),data:$('d').value,client:cust,sofer:$('dr').value,produs:ap.value,cantitate:q,unitate:t==='doner'?'doner '+$('asz').value:t==='kg'?'kg':'cutii'};
+      try{await save('Comenzi',o);O.push(o);$('aq').value='';$('ad').open=false;draw();s.focus();msg('Produs adăugat: '+pr().denumire,1);}catch(e){msg(e.message,0);}};
     $('bk').onclick=()=>{s.onblur=null;custs();};$('fin').onclick=finish;}
   function msg(t,ok){const m=$('m');m.className='msg '+(ok?'ok':'bad');m.textContent=t;beep(ok);}
-  function draw(){const L=lines();$('ls').innerHTML=L.length?'':'<p class="err">Nu există comandă pentru acest client la data aleasă.</p>';
+  function draw(){const L=lines();$('ls').innerHTML=L.length?'':'<p class="err">Clientul nu are produse în comandă. Adăugați produse mai jos.</p>';
+    if(!L.length&&$('ad'))$('ad').open=true;
     L.forEach(l=>{const g=got(l),r=document.createElement('div');r.className='ln'+(g>=l.need?' done':'');
       r.innerHTML='<div><span></span><small></small></div><b></b>';r.querySelector('span').textContent=l.name;r.querySelector('small').textContent=l.lbl;
       r.querySelector('b').textContent=(g>=l.need?'✓ ':'')+(+g.toFixed(2))+' / '+l.need;$('ls').append(r);});}
