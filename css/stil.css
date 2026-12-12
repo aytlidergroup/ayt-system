@@ -28,3 +28,336 @@ input{width:100%}input[readonly]{opacity:.6;background:var(--bg)}select{width:10
 .msg{padding:12px 14px;border-radius:6px;font-weight:600;min-height:46px;background:var(--bg)}.msg.bad{background:var(--err);color:#fff}.msg.ok{background:var(--ok);color:#fff}
 .btn.big{height:54px;font-size:17px;text-align:left}.btn.g{color:var(--ok);border-color:var(--ok)}
 summary{list-style:none}summary::-webkit-details-marker{display:none}summary.btn{display:flex;align-items:center;justify-content:center}
+@media (max-width: 899px) {
+  .sidebar-user,
+  .nav-group,
+  .desktop-topbar {
+    display: none !important;
+  }
+  .layout-shell,
+  .nav-links,
+  .sidebar-footer,
+  .workspace-area {
+    display: contents;
+  }
+}
+
+/* چیدمان اختصاصی لپ‌تاپ و دسکتاپ با استایل Liquid Glass */
+@media (min-width: 900px) {
+  :root {
+    --lg-bg: radial-gradient(circle at 12% 15%, rgba(120, 175, 255, 0.25), transparent 42%),
+             radial-gradient(circle at 88% 82%, rgba(190, 140, 255, 0.22), transparent 45%),
+             linear-gradient(135deg, #e8eef6 0%, #dde5f0 100%);
+    --lg-glass: rgba(255, 255, 255, 0.56);
+    --lg-glass-strong: rgba(255, 255, 255, 0.72);
+    --lg-border: rgba(255, 255, 255, 0.75);
+    --lg-specular: inset 0 1px 1px rgba(255, 255, 255, 0.95),
+                   inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+                   0 18px 40px -12px rgba(15, 23, 42, 0.12);
+    --lg-text: #111827;
+    --lg-muted: #4b5563;
+    --lg-accent: #8f2d28; /* رنگ سازمانی زرشکی مشابه دکمه‌های عکس */
+    --lg-accent-soft: rgba(143, 45, 40, 0.12);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --lg-bg: radial-gradient(circle at 15% 20%, rgba(56, 114, 210, 0.25), transparent 45%),
+               radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.2), transparent 45%),
+               linear-gradient(135deg, #0b0f19 0%, #131a29 100%);
+      --lg-glass: rgba(24, 31, 48, 0.58);
+      --lg-glass-strong: rgba(30, 39, 60, 0.72);
+      --lg-border: rgba(255, 255, 255, 0.16);
+      --lg-specular: inset 0 1px 1px rgba(255, 255, 255, 0.28),
+                     inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+                     0 20px 45px -12px rgba(0, 0, 0, 0.55);
+      --lg-text: #f3f4f6;
+      --lg-muted: #9ca3af;
+      --lg-accent: #e05a52;
+      --lg-accent-soft: rgba(224, 90, 82, 0.18);
+    }
+  }
+
+  body {
+    background: var(--lg-bg) fixed !important;
+    color: var(--lg-text);
+    margin: 0;
+    padding: 16px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* کانتینر اصلی دو ستونه */
+  .layout-shell {
+    display: grid;
+    grid-template-columns: 250px 1fr;
+    gap: 16px;
+    max-width: 1680px;
+    margin: 0 auto;
+    min-height: calc(100vh - 32px);
+    align-items: stretch;
+  }
+
+  /* سایدبار شیشه‌ای سمت چپ (مشابه پنل سمت چپ تصویر) */
+  nav.liquid-sidebar {
+    position: sticky;
+    top: 16px;
+    height: calc(100vh - 32px);
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between;
+    padding: 18px 14px !important;
+    border-radius: 26px !important;
+    background: var(--lg-glass) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1px solid var(--lg-border) !important;
+    box-shadow: var(--lg-specular) !important;
+    box-sizing: border-box;
+    width: auto !important;
+    inset: auto !important;
+  }
+
+  /* بخش اطلاعات کاربر بالای سایدبار */
+  .sidebar-user {
+    padding-bottom: 14px;
+    margin-bottom: 10px;
+    border-bottom: 1px dashed rgba(128, 128, 128, 0.3);
+  }
+
+  .user-badge {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 10px #10b981;
+    flex-shrink: 0;
+  }
+
+  .user-badge small {
+    display: block;
+    font-size: 11px;
+    color: var(--lg-muted);
+  }
+
+  .user-badge strong {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .module-sub {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--lg-muted);
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: rgba(128, 128, 128, 0.08);
+  }
+
+  /* لیست دکمه‌های منو در سایدبار */
+  .nav-links {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+  }
+
+  .nav-group {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--lg-muted);
+    padding: 10px 10px 4px;
+  }
+
+  nav.liquid-sidebar button {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 11px;
+    width: 100%;
+    padding: 10px 14px !important;
+    border-radius: 15px !important;
+    border: 1px solid transparent !important;
+    background: transparent !important;
+    color: var(--lg-text) !important;
+    font-size: 14px !important;
+    cursor: pointer;
+    transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+  }
+
+  nav.liquid-sidebar button span {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  nav.liquid-sidebar button b {
+    font-weight: 500;
+  }
+
+  nav.liquid-sidebar button:hover {
+    background: rgba(255, 255, 255, 0.35) !important;
+    border-color: var(--lg-border) !important;
+    transform: translateX(3px);
+  }
+
+  nav.liquid-sidebar button.on {
+    background: var(--lg-glass-strong) !important;
+    border-color: var(--lg-border) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.9) !important;
+    color: var(--lg-accent) !important;
+  }
+
+  nav.liquid-sidebar button.on b {
+    font-weight: 700;
+  }
+
+  /* دکمه خروج پایین سایدبار */
+  .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px dashed rgba(128, 128, 128, 0.3);
+  }
+
+  #out {
+    color: #dc2626 !important;
+  }
+
+  #out:hover {
+    background: rgba(220, 38, 38, 0.12) !important;
+  }
+
+  /* ستون اصلی سمت راست */
+  .workspace-area {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  /* نوار هدر بالای صفحه (مشابه نوار Comenzi » و لوگو در تصویر) */
+  .desktop-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 22px;
+    border-radius: 22px;
+    background: var(--lg-glass);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid var(--lg-border);
+    box-shadow: var(--lg-specular);
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .breadcrumb .sep {
+    color: var(--lg-accent);
+  }
+
+  .breadcrumb .sub-hint {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--lg-muted);
+  }
+
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(17, 24, 39, 0.85);
+    color: #f3c669;
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(243, 198, 105, 0.4);
+  }
+
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #f3c669;
+  }
+
+  /* پنل محتوای اصلی (#v) */
+  main#v.glass-panel {
+    flex: 1;
+    margin: 0 !important;
+    padding: 22px !important;
+    max-width: 100% !important;
+    border-radius: 26px !important;
+    background: var(--lg-glass) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border: 1px solid var(--lg-border) !important;
+    box-shadow: var(--lg-specular) !important;
+    overflow-x: auto;
+  }
+
+  /* زیباسازی خودکار جدول‌ها و فرم‌های داخل صفحات (Comenzi, Facturi, Stoc...) */
+  main#v table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--lg-glass-strong);
+    border: 1px solid var(--lg-border);
+    font-size: 13.5px;
+  }
+
+  main#v thead th,
+  main#v tr:first-child th {
+    background: rgba(143, 45, 40, 0.14);
+    color: var(--lg-text);
+    font-weight: 700;
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--lg-border);
+  }
+
+  main#v td {
+    padding: 9px 12px;
+    border-bottom: 1px solid rgba(128, 128, 128, 0.14);
+  }
+
+  main#v tbody tr:hover {
+    background: rgba(255, 255, 255, 0.45);
+  }
+
+  main#v input,
+  main#v select {
+    border-radius: 12px !important;
+    border: 1px solid var(--lg-border) !important;
+    background: var(--lg-glass-strong) !important;
+    padding: 8px 12px !important;
+    backdrop-filter: blur(12px);
+  }
+
+  main#v button.p,
+  main#v .btn.p {
+    background: var(--lg-accent) !important;
+    color: #fff !important;
+    border-radius: 12px !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 6px 16px rgba(143, 45, 40, 0.28);
+  }
+}
