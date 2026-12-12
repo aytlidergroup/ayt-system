@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ro">
+<html lang="ro" data-theme="auto">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -7,17 +7,158 @@
   <title>Sistem Intrări / Ieșiri</title>
   <link rel="stylesheet" href="css/stil.css">
   <style>
-    /* ============================================================
-       چیدمان قطعی: لپ‌تاپ (لیست چپ + محتوا راست) / موبایل (داشبورد پایین)
-       ============================================================ */
+    /* =========================================================================
+       APPLE LIQUID GLASS — macOS (Desktop) + iOS (Mobile) + Light/Dark/Auto
+       ========================================================================= */
+    :root {
+      --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+
+      /* Light Mode (پیش‌فرض روشن) */
+      --bg-mesh:
+        radial-gradient(at 8% 12%, rgba(0, 122, 255, 0.24) 0px, transparent 48%),
+        radial-gradient(at 92% 18%, rgba(175, 82, 222, 0.20) 0px, transparent 45%),
+        radial-gradient(at 78% 88%, rgba(52, 199, 89, 0.18) 0px, transparent 50%),
+        radial-gradient(at 22% 85%, rgba(255, 149, 0, 0.18) 0px, transparent 46%),
+        linear-gradient(160deg, #f2f5fa 0%, #e7edf6 55%, #dfe7f3 100%);
+
+      --glass-surface: rgba(255, 255, 255, 0.46);
+      --glass-elevated: rgba(255, 255, 255, 0.72);
+      --glass-pill: rgba(255, 255, 255, 0.58);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-inner-top: rgba(255, 255, 255, 0.95);
+      --glass-inner-bottom: rgba(255, 255, 255, 0.28);
+      --glass-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.14), 0 4px 14px -2px rgba(15, 23, 42, 0.06);
+      --glass-blur: blur(36px) saturate(210%) contrast(104%);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #007aff;
+      --accent-soft: rgba(0, 122, 255, 0.14);
+      --danger: #ff3b30;
+      --danger-soft: rgba(255, 59, 48, 0.13);
+      --divider: rgba(15, 23, 42, 0.08);
+    }
+
+    /* Dark Mode صریح */
+    html[data-theme="dark"] {
+      --bg-mesh:
+        radial-gradient(at 12% 14%, rgba(10, 132, 255, 0.26) 0px, transparent 48%),
+        radial-gradient(at 88% 20%, rgba(191, 90, 242, 0.22) 0px, transparent 46%),
+        radial-gradient(at 75% 88%, rgba(48, 209, 88, 0.14) 0px, transparent 50%),
+        radial-gradient(at 20% 85%, rgba(255, 159, 10, 0.15) 0px, transparent 46%),
+        linear-gradient(165deg, #070a12 0%, #0d1322 55%, #090e1a 100%);
+
+      --glass-surface: rgba(22, 28, 42, 0.52);
+      --glass-elevated: rgba(38, 48, 70, 0.74);
+      --glass-pill: rgba(28, 36, 54, 0.64);
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-inner-top: rgba(255, 255, 255, 0.26);
+      --glass-inner-bottom: rgba(255, 255, 255, 0.04);
+      --glass-shadow: 0 26px 60px -14px rgba(0, 0, 0, 0.68), 0 6px 18px -4px rgba(0, 0, 0, 0.45);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #0a84ff;
+      --accent-soft: rgba(10, 132, 255, 0.22);
+      --danger: #ff453a;
+      --danger-soft: rgba(255, 69, 58, 0.2);
+      --divider: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Dark Mode خودکار وقتی روی Auto است */
+    @media (prefers-color-scheme: dark) {
+      html[data-theme="auto"] {
+        --bg-mesh:
+          radial-gradient(at 12% 14%, rgba(10, 132, 255, 0.26) 0px, transparent 48%),
+          radial-gradient(at 88% 20%, rgba(191, 90, 242, 0.22) 0px, transparent 46%),
+          radial-gradient(at 75% 88%, rgba(48, 209, 88, 0.14) 0px, transparent 50%),
+          radial-gradient(at 20% 85%, rgba(255, 159, 10, 0.15) 0px, transparent 46%),
+          linear-gradient(165deg, #070a12 0%, #0d1322 55%, #090e1a 100%);
+
+        --glass-surface: rgba(22, 28, 42, 0.52);
+        --glass-elevated: rgba(38, 48, 70, 0.74);
+        --glass-pill: rgba(28, 36, 54, 0.64);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --glass-inner-top: rgba(255, 255, 255, 0.26);
+        --glass-inner-bottom: rgba(255, 255, 255, 0.04);
+        --glass-shadow: 0 26px 60px -14px rgba(0, 0, 0, 0.68), 0 6px 18px -4px rgba(0, 0, 0, 0.45);
+
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --accent: #0a84ff;
+        --accent-soft: rgba(10, 132, 255, 0.22);
+        --danger: #ff453a;
+        --danger-soft: rgba(255, 69, 58, 0.2);
+        --divider: rgba(255, 255, 255, 0.1);
+      }
+    }
+
     *, *::before, *::after { box-sizing: border-box; }
 
-    /* حالت لپ‌تاپ و دسکتاپ */
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-apple);
+      color: var(--text-primary);
+      background: var(--bg-mesh) fixed;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* کلاس مشترک Liquid Glass */
+    .lg-surface {
+      background: var(--glass-surface);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1.2px 1px var(--glass-inner-top),
+        inset 0 -1px 1px var(--glass-inner-bottom),
+        var(--glass-shadow);
+    }
+
+    /* دکمه سوییچ تم Light / Dark / Auto */
+    .theme-switcher {
+      position: fixed;
+      top: max(12px, env(safe-area-inset-top));
+      right: max(14px, env(safe-area-inset-right));
+      z-index: 1200;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-pill);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow:
+        inset 0 1px 1px var(--glass-inner-top),
+        0 8px 24px rgba(0, 0, 0, 0.12);
+      color: var(--text-primary);
+      font-family: var(--font-apple);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), background 0.25s ease;
+    }
+
+    .theme-switcher:hover {
+      transform: scale(1.04);
+      background: var(--glass-elevated);
+    }
+
+    .theme-switcher:active {
+      transform: scale(0.96);
+    }
+
+    /* =========================================================================
+       DESKTOP / LAPTOP (macOS Liquid Glass Sidebar Left + Content Right)
+       ========================================================================= */
     @media (min-width: 900px) {
       html, body {
-        margin: 0 !important;
-        padding: 0 !important;
-        height: 100% !important;
+        height: 100%;
         overflow: hidden;
       }
 
@@ -27,30 +168,39 @@
         align-items: stretch !important;
         width: 100vw !important;
         height: 100vh !important;
-        padding: 14px !important;
-        gap: 14px !important;
+        padding: 16px !important;
+        gap: 16px !important;
         overflow: hidden;
       }
 
-      /* لیست سمت چپ */
+      /* سایدبار سمت چپ به سبک macOS */
       #app > nav.glass {
         position: static !important;
         inset: auto !important;
         transform: none !important;
-        flex: 0 0 245px !important;
-        width: 245px !important;
-        min-width: 245px !important;
-        max-width: 245px !important;
+        flex: 0 0 248px !important;
+        width: 248px !important;
+        min-width: 248px !important;
+        max-width: 248px !important;
         height: 100% !important;
         margin: 0 !important;
-        padding: 14px 10px !important;
+        padding: 16px 12px !important;
+        border-radius: 28px !important;
         display: flex !important;
         flex-direction: column !important;
         justify-content: flex-start !important;
         align-items: stretch !important;
         gap: 6px !important;
         overflow-y: auto !important;
-        border-radius: 24px !important;
+
+        background: var(--glass-surface) !important;
+        backdrop-filter: var(--glass-blur) !important;
+        -webkit-backdrop-filter: var(--glass-blur) !important;
+        border: 1px solid var(--glass-border) !important;
+        box-shadow:
+          inset 0 1.2px 1px var(--glass-inner-top),
+          inset 0 -1px 1px var(--glass-inner-bottom),
+          var(--glass-shadow) !important;
       }
 
       #app > nav.glass button {
@@ -60,23 +210,69 @@
         min-height: 44px !important;
         margin: 0 !important;
         padding: 10px 14px !important;
+        border-radius: 16px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: var(--text-primary) !important;
         display: flex !important;
         flex-direction: row !important;
         align-items: center !important;
         justify-content: flex-start !important;
-        gap: 10px !important;
-        border-radius: 14px !important;
+        gap: 11px !important;
+        font-family: var(--font-apple) !important;
+        font-size: 14px !important;
         text-align: left !important;
+        cursor: pointer;
+        transition:
+          background 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+          transform 0.22s cubic-bezier(0.32, 0.72, 0, 1),
+          box-shadow 0.22s ease,
+          border-color 0.22s ease;
+      }
+
+      #app > nav.glass button span {
+        font-size: 17px;
+        line-height: 1;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.12));
+      }
+
+      #app > nav.glass button b {
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+
+      #app > nav.glass button:hover {
+        background: var(--glass-pill) !important;
+        border-color: var(--glass-border) !important;
+        transform: translateX(2px);
+      }
+
+      #app > nav.glass button.on {
+        background: var(--glass-elevated) !important;
+        border-color: var(--glass-border) !important;
+        color: var(--accent) !important;
+        box-shadow:
+          inset 0 1px 1px var(--glass-inner-top),
+          0 6px 18px rgba(0, 122, 255, 0.14) !important;
+      }
+
+      #app > nav.glass button.on b {
+        font-weight: 650;
       }
 
       #app > nav.glass #out {
         margin-top: auto !important;
-        border-top: 1px solid rgba(128, 128, 128, 0.25) !important;
         padding-top: 12px !important;
-        border-radius: 14px !important;
+        border-top: 1px solid var(--divider) !important;
+        border-radius: 16px !important;
+        color: var(--danger) !important;
       }
 
-      /* محتوای لودشده سمت راست */
+      #app > nav.glass #out:hover {
+        background: var(--danger-soft) !important;
+      }
+
+      /* ناحیه اصلی محتوا در سمت راست */
       #app > main#v {
         position: static !important;
         inset: auto !important;
@@ -87,81 +283,185 @@
         height: 100% !important;
         max-width: none !important;
         margin: 0 !important;
-        padding: 20px !important;
+        padding: 24px 28px 56px 28px !important;
+        border-radius: 28px !important;
         overflow-y: auto !important;
         overflow-x: auto !important;
-        border-radius: 24px !important;
+
+        background: var(--glass-surface) !important;
+        backdrop-filter: var(--glass-blur) !important;
+        -webkit-backdrop-filter: var(--glass-blur) !important;
+        border: 1px solid var(--glass-border) !important;
+        box-shadow:
+          inset 0 1.2px 1px var(--glass-inner-top),
+          inset 0 -1px 1px var(--glass-inner-bottom),
+          var(--glass-shadow) !important;
       }
     }
 
-    /* حالت موبایل: دقیقاً داشبورد پایین مثل قبل */
+    /* =========================================================================
+       MOBILE (iOS Liquid Glass Floating Bottom Dock)
+       ========================================================================= */
     @media (max-width: 899px) {
       #app {
         display: block !important;
         min-height: 100dvh;
-        padding-bottom: 84px;
+        padding: 12px 12px calc(92px + env(safe-area-inset-bottom)) 12px !important;
       }
 
       #app > main#v {
         display: block !important;
         width: 100% !important;
         margin: 0 !important;
+        padding: 16px !important;
+        border-radius: 24px !important;
+
+        background: var(--glass-surface) !important;
+        backdrop-filter: var(--glass-blur) !important;
+        -webkit-backdrop-filter: var(--glass-blur) !important;
+        border: 1px solid var(--glass-border) !important;
+        box-shadow:
+          inset 0 1px 1px var(--glass-inner-top),
+          var(--glass-shadow) !important;
       }
 
+      /* داشبورد کپسولی شناور پایین صفحه به سبک iOS */
       #app > nav.glass {
         position: fixed !important;
-        left: 10px !important;
-        right: 10px !important;
-        bottom: 10px !important;
+        left: max(10px, env(safe-area-inset-left)) !important;
+        right: max(10px, env(safe-area-inset-right)) !important;
+        bottom: max(10px, env(safe-area-inset-bottom)) !important;
         top: auto !important;
         width: auto !important;
         height: auto !important;
+        margin: 0 !important;
+        padding: 6px 8px !important;
+        border-radius: 999px !important;
+        z-index: 999;
+
         display: flex !important;
         flex-direction: row !important;
         justify-content: space-around !important;
         align-items: center !important;
-        border-radius: 22px !important;
-        z-index: 999;
-      }
-    }
+        gap: 2px !important;
 
-    /* افکت Liquid Glass روی المان‌های شیشه‌ای */
-    .glass,
-    #app > main#v {
-      background: rgba(255, 255, 255, 0.52) !important;
-      backdrop-filter: blur(28px) saturate(190%) !important;
-      -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
-      border: 1px solid rgba(255, 255, 255, 0.72) !important;
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.9),
-        0 14px 34px rgba(15, 23, 42, 0.1) !important;
-    }
-
-    @media (prefers-color-scheme: dark) {
-      .glass,
-      #app > main#v {
-        background: rgba(22, 28, 42, 0.58) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        background: var(--glass-pill) !important;
+        backdrop-filter: var(--glass-blur) !important;
+        -webkit-backdrop-filter: var(--glass-blur) !important;
+        border: 1px solid var(--glass-border) !important;
         box-shadow:
-          inset 0 1px 1px rgba(255, 255, 255, 0.22),
-          0 16px 38px rgba(0, 0, 0, 0.45) !important;
+          inset 0 1.2px 1px var(--glass-inner-top),
+          inset 0 -1px 1px var(--glass-inner-bottom),
+          0 16px 36px rgba(0, 0, 0, 0.22) !important;
       }
-    }
 
-    #app > nav.glass button.on {
-      background: rgba(255, 255, 255, 0.75) !important;
-      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95), 0 4px 12px rgba(0, 0, 0, 0.08) !important;
-    }
+      #app > nav.glass button {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 6px 4px !important;
+        border-radius: 999px !important;
+        border: 1px solid transparent !important;
+        background: transparent !important;
+        color: var(--text-secondary) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 2px !important;
+        font-family: var(--font-apple) !important;
+        transition: all 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+      }
 
-    @media (prefers-color-scheme: dark) {
+      #app > nav.glass button span {
+        font-size: 16px;
+        line-height: 1.05;
+      }
+
+      #app > nav.glass button b {
+        font-size: 10px;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
       #app > nav.glass button.on {
-        background: rgba(255, 255, 255, 0.16) !important;
+        background: var(--glass-elevated) !important;
+        border-color: var(--glass-border) !important;
+        color: var(--accent) !important;
+        transform: translateY(-2px);
+        box-shadow:
+          inset 0 1px 1px var(--glass-inner-top),
+          0 6px 14px rgba(0, 122, 255, 0.18) !important;
       }
+
+      #app > nav.glass button.on b {
+        font-weight: 700;
+      }
+
+      #app > nav.glass #out {
+        color: var(--danger) !important;
+      }
+    }
+
+    /* فرم لاگین شیشه‌ای */
+    .box.glass {
+      max-width: 380px;
+      margin: 14vh auto;
+      padding: 28px 24px;
+      border-radius: 28px;
+      background: var(--glass-surface) !important;
+      backdrop-filter: var(--glass-blur) !important;
+      -webkit-backdrop-filter: var(--glass-blur) !important;
+      border: 1px solid var(--glass-border) !important;
+      box-shadow:
+        inset 0 1.2px 1px var(--glass-inner-top),
+        var(--glass-shadow) !important;
     }
   </style>
 </head>
 <body>
+  <button id="themeToggle" class="theme-switcher" type="button" title="Schimbă tema Light / Dark / Auto">
+    <span id="themeIcon">🌗</span>
+    <span id="themeLabel">Auto</span>
+  </button>
+
   <div id="app"><p style="text-align:center;margin-top:30vh;font-family:system-ui">Se încarcă…</p></div>
+
+  <script>
+    // مدیریت حالت Light / Dark / Auto با ذخیره در localStorage
+    (() => {
+      const root = document.documentElement;
+      const btn = document.getElementById('themeToggle');
+      const icon = document.getElementById('themeIcon');
+      const label = document.getElementById('themeLabel');
+      const order = ['auto', 'light', 'dark'];
+      const meta = {
+        auto:  ['🌗', 'Auto'],
+        light: ['☀️', 'Light'],
+        dark:  ['🌙', 'Dark']
+      };
+
+      function applyTheme(mode) {
+        const valid = order.includes(mode) ? mode : 'auto';
+        root.setAttribute('data-theme', valid);
+        localStorage.setItem('lg_theme_mode', valid);
+        icon.textContent = meta[valid][0];
+        label.textContent = meta[valid][1];
+      }
+
+      applyTheme(localStorage.getItem('lg_theme_mode') || 'auto');
+
+      btn.addEventListener('click', () => {
+        const current = root.getAttribute('data-theme') || 'auto';
+        const next = order[(order.indexOf(current) + 1) % order.length];
+        applyTheme(next);
+      });
+    })();
+  </script>
 
   <script type="module">
     const app = document.getElementById('app'), $ = i => document.getElementById(i);
