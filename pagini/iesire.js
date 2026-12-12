@@ -2,7 +2,7 @@ import{list,save,saveMany}from'../js/api.js';
 import{parse,sizeOf}from'../js/cod_bare.js';
 import{nd,today,beep,uid}from'../js/utile.js';
 export async function render(el,u){
-  const[P,C,D,S,O,SC]=(await Promise.all(['Produse','Clienti','Soferi','DimensiuniDoner','Comenzi','Scanari'].map(list))).map(x=>x.rows);
+  const[P,C,D,S,O,SC,PC]=(await Promise.all(['Produse','Clienti','Soferi','DimensiuniDoner','Comenzi','Scanari','ProduseClient'].map(list))).map(x=>x.rows);
   el.innerHTML='<h2>Ieșire</h2><div class="card glass"><label>Data<input type="date" id="d"></label><label>Șofer<select id="dr"><option value="">— alegeți —</option></select></label></div><div class="cards mt" id="cu"></div><div id="w"></div>';
   const $=i=>el.querySelector('#'+i);let cust='',scans=[];
   $('d').value=today();D.forEach(x=>$('dr').append(new Option(x.nume,x.nume)));
@@ -17,9 +17,9 @@ export async function render(el,u){
     $('w').querySelector('h3').textContent=n;draw();const s=$('s');s.focus();s.onblur=()=>setTimeout(()=>{const a=document.activeElement;if(s.isConnected&&(!a||a===document.body))s.focus();},200);
     s.onkeydown=e=>{if(e.key==='Enter'){scan(s.value);s.value='';}};
     const ap=$('ap'),pr=()=>P.find(x=>+x.cod===+ap.value)||{};
-    ap.innerHTML=P.map(x=>`<option value="${x.cod}">${x.denumire}</option>`).join('');$('asz').innerHTML=S.map(x=>`<option>${x.dimensiune}</option>`).join('');
+    ap.innerHTML=P.filter(x=>PC.some(c=>c.client===cust&&+c.produs===+x.cod)).map(x=>`<option value="${x.cod}">${x.denumire}</option>`).join('');$('asz').innerHTML=S.map(x=>`<option>${x.dimensiune}</option>`).join('');
     const sync=()=>{$('aszl').style.display=String(pr().tip)==='doner'?'':'none';};ap.onchange=sync;sync();
-    $('aadd').onclick=async()=>{const q=+$('aq').value;if(!(q>0))return msg('Introduceți cantitatea',0);
+    $('aadd').onclick=async()=>{const q=+$('aq').value;if(!ap.value)return msg('Clientul nu are produse atribuite',0);if(!(q>0))return msg('Introduceți cantitatea',0);
       const t=String(pr().tip),o={id:uid(),data:$('d').value,client:cust,sofer:$('dr').value,produs:ap.value,cantitate:q,unitate:t==='doner'?'doner '+$('asz').value:t==='kg'?'kg':'cutii'};
       try{await save('Comenzi',o);O.push(o);$('aq').value='';$('ad').open=false;draw();s.focus();msg('Produs adăugat: '+pr().denumire,1);}catch(e){msg(e.message,0);}};
     $('bk').onclick=()=>{s.onblur=null;custs();};$('fin').onclick=finish;}
@@ -31,6 +31,7 @@ export async function render(el,u){
       r.querySelector('b').textContent=(g>=l.need?'✓ ':'')+(+g.toFixed(2))+' / '+l.need;$('ls').append(r);});}
   function scan(v){v=v.trim();if(!v)return;const b=parse(v);if(!b)return msg('Cod invalid',0);
     const p=P.find(x=>+x.cod===+b.product);if(!p)return msg('Produs necunoscut: '+b.product,0);
+    if(PC.some(c=>c.client===cust)&&!PC.some(c=>c.client===cust&&+c.produs===+b.product))return msg('Produsul NU aparține clientului: '+p.denumire,0);
     const sz=String(p.tip)==='doner'?sizeOf(b.kg,S):'';if(sz===null)return msg('Greutate în afara dimensiunilor ('+b.kg+' kg)',0);
     const l=lines().find(x=>x.prod===+b.product&&x.sz===String(sz));
     if(!l)return msg('NU este în comandă: '+p.denumire+(sz?' '+sz+' kg':''),0);
