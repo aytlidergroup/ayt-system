@@ -46,3 +46,5 @@ body.mo #sb{transform:none}
 .tb.ed select{height:30px;padding:0 6px;border-radius:8px;border-color:transparent;background:transparent;font-size:14px}.tb.ed select:focus{background:var(--gp);border-color:var(--a)}
 .tb.ed tr td{transition:background .4s}.tb.ed tr.ok td{background:rgba(31,157,85,.22)}.tb.ed tr.bad td{background:rgba(255,59,48,.22)}
 .x{border:0;background:none;color:var(--err);cursor:pointer;font-size:15px;padding:4px 6px}
+.btn.cpd,.btn.p.cpd{background:var(--row);color:var(--m);border-color:var(--b)}
+.tb td.n{text-align:center;color:var(--m)}
