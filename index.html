@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Sistem Intrări / Ieșiri</title>
+  <link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+  <div id="app">
+    <p style="text-align:center;margin-top:30vh;font-family:system-ui">Se încarcă…</p>
+  </div>
+
+  <script type="module">
+    const app = document.getElementById('app'), $ = i => document.getElementById(i);
+    let api;
+    try {
+      api = await import('./js/api.js');
+    } catch (e) {
+      app.innerHTML = '<div class="box glass"><h2>Eroare de încărcare</h2><p>Fișierul js/api.js nu a putut fi încărcat. Verificați că folderele js, css și pagini sunt încărcate exact ca în arhivă (cu aceleași nume, litere mici).</p><p class="err"></p></div>';
+      app.querySelector('.err').textContent = e.message;
+      throw e;
+    }
+
+    const { login, me, logout } = api;
+
+    // ساختار منو با دسته‌بندی مشابه سیستم ERP تصویر (بدون تغییر در کلیدهای اصلی)
+    const N = {
+      iesire:  ['🚚', 'Ieșire', 'Operațiuni'],
+      intrare: ['📦', 'Intrare', 'Operațiuni'],
+      comenzi: ['📝', 'Comenzi', 'Documente'],
+      facturi: ['🧾', 'Facturi', 'Documente'],
+      plan:    ['📅', 'Plan', 'Producție & Stoc'],
+      stoc:    ['📊', 'Stoc', 'Producție & Stoc'],
+      admin:   ['⚙️', 'Admin', 'Administrare']
+    };
+
+    function loginView() {
+      app.innerHTML = `
+        <div class="box glass">
+          <h2>Autentificare</h2>
+          <input id="u" placeholder="Utilizator" autocomplete="username">
+          <input id="p" type="password" placeholder="Parolă" autocomplete="current-password">
+          <button class="btn p" id="go">Intră</button>
+          <div id="e" class="err"></div>
+        </div>`;
+      const go = async () => {
+        $('e').textContent = '';
+        try {
+          const r = await login($('u').value, $('p').value);
+          if (r.pagini === undefined) {
+            sessionStorage.clear();
+            throw new Error('Apps Script nu este actualizat. Deploy > Manage deployments > New version.');
+          }
+          start();
+        } catch (x) {
+          $('e').textContent = api.URL.includes('PUT_')
+            ? 'Adresa Apps Script nu este setată în js/api.js'
+            : x.message;
+        }
+      };
+      $('go').onclick = go;
+      $('p').onkeydown = e => { if (e.key === 'Enter') go(); };
+    }
+
+    function start() {
+      const u = me();
+      if (!u || u.pagini === undefined) {
+        sessionStorage.clear();
+        return loginView();
+      }
+
+      const all = u.rol === 'admin' || u.pagini === '*';
+      const ok = Object.keys(N).filter(k =>
+        k === 'admin' ? u.rol === 'admin' : all || u.pagini.split(',').includes(k)
+      );
+
+      // ساخت دکمه‌های منو همراه با سرگروه (برای نمایش در دسکتاپ)
+      let lastGroup = '';
+      const navItems = ok.map(k => {
+        const [icon, label, group] = N[k];
+        let groupHeader = '';
+        if (group !== lastGroup) {
+          groupHeader = `<div class="nav-group">${group}</div>`;
+          lastGroup = group;
+        }
+        return `${groupHeader}<button data-k="${k}"><span>${icon}</span><b>${label}</b></button>`;
+      }).join('');
+
+      const userName = u.nume || u.user || u.utilizator || 'Utilizator';
+      const userRole = u.rol === 'admin' ? 'Administrator / Distribuție' : 'Modul Facturare / Distribuție';
+
+      app.innerHTML = `
+        <div class="layout-shell">
+          <nav class="glass liquid-sidebar">
+            <div class="sidebar-user">
+              <div class="user-badge">
+                <span class="status-dot"></span>
+                <div>
+                  <small>User autentificat:</small>
+                  <strong>${userName}</strong>
+                </div>
+              </div>
+              <div class="module-sub">${userRole}</div>
+            </div>
+
+            <div class="nav-links">
+              ${navItems}
+            </div>
+
+            <div class="sidebar-footer">
+              <button id="out"><span>↩︎</span><b>Deconectare</b></button>
+            </div>
+          </nav>
+
+          <div class="workspace-area">
+            <header class="desktop-topbar glass">
+              <div class="breadcrumb">
+                <span id="page-title">Panou Principal</span>
+                <span class="sep">»</span>
+                <span class="sub-hint">Sistem Gestiune</span>
+              </div>
+              <div class="brand-pill">
+                <span class="brand-dot"></span>
+                <strong>AYT HALAL MEAT</strong>
+              </div>
+            </header>
+
+            <main id="v" class="glass-panel"></main>
+          </div>
+        </div>
+      `;
+
+      $('out').onclick = logout;
+      app.querySelectorAll('nav [data-k]').forEach(b => b.onclick = () => open(b.dataset.k));
+      const h = location.hash.slice(1);
+      open(ok.includes(h) ? h : ok[0]);
+    }
+
+    async function open(k) {
+      location.hash = k;
+      app.querySelectorAll('nav [data-k]').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+      
+      // به‌روزرسانی عنوان صفحه در هدر دسکتاپ
+      const titleEl = $('page-title');
+      if (titleEl && N[k]) titleEl.textContent = N[k][1];
+
+      const v = $('v');
+      v.textContent = '…';
+      try {
+        const m = await import('./pagini/' + k + '.js');
+        v.textContent = '';
+        await m.render(v, me());
+      } catch (x) {
+        v.innerHTML = '<p class="err">' + (/module|import|fetch/i.test(x.message)
+          ? 'Această secțiune nu este încă disponibilă.'
+          : x.message) + '</p>';
+      }
+    }
+
+    me() ? start() : loginView();
+  </script>
+</body>
+</html>
