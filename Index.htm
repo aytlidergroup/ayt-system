@@ -1,1 +1,21 @@
-
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><title>Sistem Intrări / Ieșiri</title><link rel="stylesheet" href="css/ios.css"></head>
+<body><div id="app"></div>
+<script type="module">
+import{login,me,logout}from'./js/api.js';
+const N={khoroj:['🚚','Ieșire'],vorod:['📦','Intrare'],sefaresh:['📝','Comenzi'],factor:['🧾','Facturi'],plan:['📅','Plan'],mojoodi:['📊','Stoc'],admin:['⚙️','Admin']};
+const app=document.getElementById('app'),$=i=>document.getElementById(i);
+function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
+  const go=async()=>{$('e').textContent='';try{await login($('u').value,$('p').value);start();}catch(x){$('e').textContent=x.message;}};
+  $('go').onclick=go;$('p').onkeydown=e=>{if(e.key==='Enter')go();};}
+function start(){const u=me();if(!u)return loginView();
+  const all=u.role==='admin'||u.pages==='*',ok=Object.keys(N).filter(k=>k==='admin'?u.role==='admin':all||u.pages.split(',').includes(k));
+  app.innerHTML='<nav class="glass">'+ok.map(k=>`<button data-k="${k}"><span>${N[k][0]}</span><b>${N[k][1]}</b></button>`).join('')+'<button id="out"><span>↩︎</span><b>Ieși</b></button></nav><main id="v"></main>';
+  $('out').onclick=logout;app.querySelectorAll('nav [data-k]').forEach(b=>b.onclick=()=>open(b.dataset.k));
+  const h=location.hash.slice(1);open(ok.includes(h)?h:ok[0]);}
+async function open(k){location.hash=k;app.querySelectorAll('nav [data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  const v=$('v');v.textContent='…';
+  try{const m=await import('./pages/'+k+'.js');v.textContent='';await m.render(v,me());}
+  catch(x){v.innerHTML='<p class="err">'+(/module|import|fetch/i.test(x.message)?'Această secțiune nu este încă disponibilă.':x.message)+'</p>';}}
+me()?start():loginView();
+</script></body></html>
