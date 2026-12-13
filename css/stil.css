@@ -48,3 +48,7 @@ body.mo #sb{transform:none}
 .x{border:0;background:none;color:var(--err);cursor:pointer;font-size:15px;padding:4px 6px}
 .btn.cpd,.btn.p.cpd{background:var(--row);color:var(--m);border-color:var(--b)}
 .tb td.n{text-align:center;color:var(--m)}
+
+.usr{padding:6px 12px 12px;border-bottom:1px solid var(--b);margin-bottom:8px}.usr b{display:block;font-size:15px}.usr small{color:var(--m)}
+.wg{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.bar label.chk{display:flex;align-items:center;gap:8px;height:38px}.bar label.chk input{width:22px;height:22px;padding:0}
