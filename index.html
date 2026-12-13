@@ -5,18 +5,18 @@
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
 let api;try{api=await import('./js/api.js');}catch(e){app.innerHTML='<div class="box glass"><h2>Eroare de încărcare</h2><p>Fișierul js/api.js nu a putut fi încărcat. Verificați că folderele js, css și pagini sunt încărcate exact ca în arhivă.</p><p class="err"></p></div>';app.querySelector('.err').textContent=e.message;throw e;}
 const{login,me,logout}=api;
-const N={iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],plan:['📅','Plan'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
-const SUB=[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Retete','Rețete'],['Utilizatori','Utilizatori']];
+const N={acasa:['🏠','Acasă'],iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],plan:['📅','Plan'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
+const SUB=[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['MateriiPrime','Materii prime'],['Retete','Rețete'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Utilizatori','Utilizatori']];
 let ok=[],lastSub='Produse',req=0;
 function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
   const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){api.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/api.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/api.js':x.message;}};
   $('go').onclick=go;$('p').onkeydown=e=>{if(e.key==='Enter')go();};}
 function start(){const u=me();if(!u||u.pagini===undefined){api.clear();return loginView();}
-  const all=u.rol==='admin'||u.pagini==='*';ok=Object.keys(N).filter(k=>k==='admin'?u.rol==='admin':all||u.pagini.split(',').includes(k));
+  const all=u.rol==='admin'||u.pagini==='*';ok=Object.keys(N).filter(k=>k==='acasa'||(k==='admin'?u.rol==='admin':all||u.pagini.split(',').includes(k)));
   const items=ok.map(k=>'<button class="mi" data-k="'+k+'"><span>'+N[k][0]+'</span><b>'+N[k][1]+'</b></button>'+(k==='admin'?'<div class="sub" id="sub" hidden>'+SUB.map(s=>'<button class="mi" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>':'')).join('');
-  app.innerHTML='<div id="bd"></div><aside id="sb" class="glass"><img class="lg" src="logo.png" alt="" onerror="this.remove()">'+items+'<button class="mi out" id="out"><span>↩︎</span><b>Ieși</b></button></aside><div id="ct"><header id="tp" class="glass"><button class="btn s" id="mn">☰</button><b id="tt"></b></header><main id="v"></main></div>';
+  app.innerHTML='<div id="bd"></div><aside id="sb" class="glass"><img class="lg" src="logo.png" alt="" onerror="this.remove()"><div class="usr"><b id="un"></b><small id="ur"></small></div>'+items+'<button class="mi out" id="out"><span>↩︎</span><b>Ieși</b></button></aside><div id="ct"><header id="tp" class="glass"><button class="btn s" id="mn">☰</button><b id="tt"></b></header><main id="v"></main></div>';
   const close=()=>document.body.classList.remove('mo');
-  $('out').onclick=logout;$('mn').onclick=()=>document.body.classList.toggle('mo');$('bd').onclick=close;
+  $('out').onclick=logout;$('un').textContent=u.utilizator;$('ur').textContent=u.rol==='admin'?'Administrator':'Utilizator';$('mn').onclick=()=>document.body.classList.toggle('mo');$('bd').onclick=close;
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;location.hash=k==='admin'?'admin/'+lastSub:k;if(k!=='admin')close();});
   app.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{location.hash='admin/'+b.dataset.s;close();});
   if(!window._hc){window._hc=1;window.addEventListener('hashchange',()=>{if(me()&&$('v'))route();});}

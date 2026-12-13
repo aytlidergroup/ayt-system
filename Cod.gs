@@ -1,10 +1,26 @@
-// Google Sheet > Extensions > Apps Script. Rulați setup() o dată, apoi Deploy > Web app (Anyone)
-const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','sofer'],ProduseClient:['id','client','produs'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],Retete:['produs','ingredient','cantitate_unitate'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator'],Plan:['id','saptamana','produs','dimensiune','cantitate']};
+// Google Sheet > Extensions > Apps Script. Rulați setup() o dată (după fiecare actualizare), apoi Deploy > Manage deployments > New version
+const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','pret_kg'],Retete:['id','produs','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator'],Plan:['id','saptamana','produs','dimensiune','cantitate']};
 function setup(){const ss=SpreadsheetApp.getActive();
  for(const k in SCHEMA){const s=ss.getSheetByName(k)||ss.insertSheet(k);if(s.getLastRow()===0)s.appendRow(SCHEMA[k]);}
+ migr_(ss);
  const u=ss.getSheetByName('Utilizatori');if(u.getLastRow()<2)u.appendRow(['admin','1234','admin','*','*']);
  const d=ss.getSheetByName('DimensiuniDoner');
- if(d.getLastRow()<2)[[5,3,7.5],[10,7.51,12.5],[15,12.51,17.5],[20,17.51,22.5],[25,22.51,27.5],[30,27.51,35],[40,35.01,45],[50,45.01,55],[60,55.01,70],[80,70.01,90],[100,90.01,200]].forEach(r=>d.appendRow(r));}
+ if(d.getLastRow()<2)[[5,3,7.5],[10,7.51,12.5],[15,12.51,17.5],[20,17.51,22.5],[25,22.51,27.5],[30,27.51,35],[40,35.01,45],[50,45.01,55],[60,55.01,70],[80,70.01,90],[100,90.01,200]].forEach(r=>d.appendRow(r));
+ if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='actualizeazaClienti'))ScriptApp.newTrigger('actualizeazaClienti').timeBased().everyDays(1).atHour(3).create();}
+function migr_(ss){
+ const hd=n=>{const s=ss.getSheetByName(n);return[s,s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0]];};
+ let[c,h]=hd('Clienti');const i=h.indexOf('sofer');
+ if(i>=0&&h.indexOf('activ')<0){c.getRange(1,i+1).setValue('activ');if(c.getLastRow()>1)c.getRange(2,i+1,c.getLastRow()-1,1).setValue('Activ');}
+ const r=ss.getSheetByName('Retete');if(r.getRange(1,1).getValue()==='produs'){r.clear();r.appendRow(SCHEMA.Retete);}
+ for(const k in SCHEMA){const[s,hh]=hd(k);SCHEMA[k].forEach(col=>{if(hh.indexOf(col)<0){s.getRange(1,s.getLastColumn()+1).setValue(col);hh.push(col);}});}
+ const[c2,h2]=hd('Clienti'),ai=h2.indexOf('activ');if(c2.getLastRow()>1){const v=c2.getRange(2,ai+1,c2.getLastRow()-1,1).getValues();c2.getRange(2,ai+1,v.length,1).setValues(v.map(x=>[x[0]===''?'Activ':x[0]]));}}
+// Clienții fără comenzi de 60 de zile devin Inactivi (rulează zilnic prin trigger, sau din Admin > Clienți)
+function actualizeazaClienti(){const C=rows_('Clienti'),O=rows_('Comenzi').rows,last={},lim=Date.now()-60*864e5;
+ O.forEach(o=>{if(+o.cantitate>0){const t=dt_(o.data);if(t&&(!last[o.client]||t>last[o.client]))last[o.client]=t;}});
+ const ci=C.h.indexOf('activ');let n=0;
+ C.rows.forEach((r,i)=>{const t=last[r.denumire];if(t&&t<lim&&String(r.activ)!=='Inactiv'){C.s.getRange(i+2,ci+1).setValue('Inactiv');n++;}});return n;}
+function dt_(v){if(v instanceof Date)return v.getTime();const t=new Date(String(v).slice(0,10)+'T12:00:00');return isNaN(t)?0:t.getTime();}
+function react_(names){const C=rows_('Clienti'),ci=C.h.indexOf('activ');[...new Set(names)].forEach(n=>{const i=C.rows.findIndex(r=>r.denumire===n);if(i>=0&&String(C.rows[i].activ)==='Inactiv')C.s.getRange(i+2,ci+1).setValue('Activ');});}
 function doPost(e){let out;try{out=route(JSON.parse(e.postData.contents));}catch(err){out={error:String(err.message||err)};}
  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);}
 function rows_(n){const s=SpreadsheetApp.getActive().getSheetByName(n),v=s.getDataRange().getValues(),h=v.shift();
@@ -15,16 +31,20 @@ function route(q){
   return{token:mk_(u),user:usr_(u)};}
  const me=usr_(chk_(q.token)),adm=me.rol==='admin';
  if(q.action==='me')return{user:me};
+ if(q.action==='clientiAuto'){if(!adm)throw new Error('Nu aveți permisiunea');return{ok:actualizeazaClienti()};}
  if(!SCHEMA[q.sheet])throw new Error('Tabel invalid');
  if(q.action==='list'){if(q.sheet==='Utilizatori'&&!adm)throw new Error('Nu aveți permisiunea');const r=rows_(q.sheet);return{headers:r.h,rows:r.rows};}
- const can=adm||(['save','saveMany'].includes(q.action)&&['*',...me.scriere.split(',')].includes(q.sheet)&&me.scriere!=='');
+ const w=me.scriere==='*'||me.scriere.split(',').includes(q.sheet);
+ const can=adm||(w&&(['save','saveMany'].includes(q.action)||(q.action==='del'&&!['Scanari','Utilizatori'].includes(q.sheet))));
  if(!can)throw new Error('Nu aveți permisiunea');
  const r=rows_(q.sheet);
  if(q.action==='saveMany'){const ix={};r.rows.forEach((x,i)=>ix[String(x[r.h[0]])]=i);const add=[];
   q.rows.forEach(o=>{const a=r.h.map(k=>o[k]??''),i=ix[String(o[r.h[0]])];if(i===undefined)add.push(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);});
-  if(add.length)r.s.getRange(r.s.getLastRow()+1,1,add.length,r.h.length).setValues(add);return{ok:q.rows.length};}
+  if(add.length)r.s.getRange(r.s.getLastRow()+1,1,add.length,r.h.length).setValues(add);
+  if(q.sheet==='Comenzi')react_(q.rows.filter(o=>+o.cantitate>0).map(o=>o.client));return{ok:q.rows.length};}
  const k0=r.h[0],key=q.action==='save'?q.row[k0]:q.key,i=r.rows.findIndex(x=>String(x[k0])===String(key));
- if(q.action==='save'){const a=r.h.map(k=>q.row[k]??'');if(i<0)r.s.appendRow(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);return{ok:1};}
+ if(q.action==='save'){const a=r.h.map(k=>q.row[k]??'');if(i<0)r.s.appendRow(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);
+  if(q.sheet==='Comenzi'&&+q.row.cantitate>0)react_([q.row.client]);return{ok:1};}
  if(q.action==='del'){if(i>=0)r.s.deleteRow(i+2);return{ok:1};}
  throw new Error('Operațiune invalidă');}
 // ===== Sesiune persistentă: token semnat (HMAC), valabil ZILE zile; se invalidează dacă se schimbă parola =====
