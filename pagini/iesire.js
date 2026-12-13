@@ -1,6 +1,6 @@
 import{list,save,saveMany}from'../js/api.js';
 import{parse,sizeOf}from'../js/cod_bare.js';
-import{nd,today,beep,uid}from'../js/utile.js';
+import{nd,today,beep,uid,eticheta}from'../js/utile.js';
 import{combo,gaseste}from'../js/cautare.js';
 import{scanner}from'../js/scanare.js';
 export async function render(el,u){
@@ -21,7 +21,7 @@ export async function render(el,u){
         c[0].textContent=n;c[1].textContent=all.filter(o=>o.client===n).length;c[2].innerHTML=done(n)?'<span class="tag ok">Ieșit</span>':'<span class="tag">În așteptare</span>';tr.onclick=()=>pick(n);t.tBodies[0].append(tr);});};
     $('f').oninput=draw;draw();}
   const lines=()=>ofDay().filter(o=>o.client===cust).map(o=>{const p=P.find(x=>+x.cod===+o.produs)||{},dn=String(o.unitate).startsWith('doner'),sz=dn?String(o.unitate).split(' ')[1]:'';
-    return{prod:+o.produs,sz,name:p.denumire||o.produs,need:+o.cantitate,kg:o.unitate==='kg'};});
+    return{prod:+o.produs,cod:o.produs,sz,name:p.denumire||o.produs,need:+o.cantitate,kg:o.unitate==='kg'};});
   const got=l=>scans.filter(s=>s.prod===l.prod&&s.sz===l.sz).reduce((a,s)=>a+(l.kg?s.kg:1),0);
   function msg(t,ok){const m=$('m');m.className='msg mt '+(ok?'ok':'bad');m.textContent=t;beep(ok);}
   function pick(n){cust=n;scans=[];
@@ -29,15 +29,15 @@ export async function render(el,u){
     $('cn').textContent=n;sc=scanner($('sc'),scan);
     let ap=null;const sync=()=>{$('aszl').style.display=ap&&String(ap.tip)==='doner'?'':'none';};
     $('asz').innerHTML=S.map(x=>`<option>${x.dimensiune}</option>`).join('');
-    combo($('cp'),{items:P.filter(x=>PC.some(c=>c.client===cust&&+c.produs===+x.cod)),text:x=>x.denumire,placeholder:'Căutați produsul…',onPick:x=>{ap=x;sync();}});sync();
+    combo($('cp'),{items:P.filter(x=>PC.some(c=>c.client===cust&&+c.produs===+x.cod)),text:eticheta,placeholder:'Căutați produsul (cod sau nume)…',onPick:x=>{ap=x;sync();}});sync();
     $('aadd').onclick=async()=>{const q=+$('aq').value;if(!ap)return msg('Alegeți produsul (doar produsele clientului)',0);if(!(q>0))return msg('Introduceți cantitatea',0);
       const t=String(ap.tip),o={id:uid(),data:$('d').value,client:cust,sofer:dr,produs:ap.cod,cantitate:q,unitate:t==='doner'?'doner '+$('asz').value:t==='kg'?'kg':'cutii'};
       try{await save('Comenzi',o);O.push(o);$('aq').value='';$('ad').open=false;draw();sc.focus();msg('Produs adăugat: '+ap.denumire,1);}catch(e){msg(e.message,0);}};
     $('bk').onclick=()=>{sc.stop();custs();};$('fin').onclick=finish;draw();}
-  function draw(){const L=lines(),t=$('t');t.innerHTML='<thead><tr><th>Produs</th><th>Dim.</th><th class="r">Comandat</th><th class="r">Scanat</th><th></th></tr></thead><tbody></tbody>';
-    if(!L.length){t.tBodies[0].innerHTML='<tr><td colspan="5" class="err">Clientul nu are produse în comandă. Adăugați mai jos.</td></tr>';$('ad').open=true;}
-    L.forEach(l=>{const g=got(l),tr=document.createElement('tr');if(g>=l.need)tr.className='dn';tr.innerHTML='<td></td><td></td><td class="r"></td><td class="r"></td><td></td>';const c=tr.children;
-      c[0].textContent=l.name;c[1].textContent=l.sz?l.sz+' kg':'';c[2].textContent=l.need+(l.kg?' kg':'');c[3].textContent=+g.toFixed(2);c[4].textContent=g>=l.need?'✓':'';t.tBodies[0].append(tr);});}
+  function draw(){const L=lines(),t=$('t');t.innerHTML='<thead><tr><th>Cod</th><th>Produs</th><th>Dim.</th><th class="r">Comandat</th><th class="r">Scanat</th><th></th></tr></thead><tbody></tbody>';
+    if(!L.length){t.tBodies[0].innerHTML='<tr><td colspan="6" class="err">Clientul nu are produse în comandă. Adăugați mai jos.</td></tr>';$('ad').open=true;}
+    L.forEach(l=>{const g=got(l),tr=document.createElement('tr');if(g>=l.need)tr.className='dn';tr.innerHTML='<td></td><td></td><td></td><td class="r"></td><td class="r"></td><td></td>';const c=tr.children;
+      c[0].textContent=l.cod;c[1].textContent=l.name;c[2].textContent=l.sz?l.sz+' kg':'';c[3].textContent=l.need+(l.kg?' kg':'');c[4].textContent=+g.toFixed(2);c[5].textContent=g>=l.need?'✓':'';t.tBodies[0].append(tr);});}
   function scan(v){v=v.trim();if(!v)return;const b=parse(v);if(!b)return msg('Cod invalid',0);
     const p=P.find(x=>+x.cod===+b.product);if(!p)return msg('Produs necunoscut: '+b.product,0);
     if(PC.some(c=>c.client===cust)&&!PC.some(c=>c.client===cust&&+c.produs===+b.product))return msg('Produsul NU aparține clientului: '+p.denumire,0);
