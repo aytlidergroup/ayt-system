@@ -34,6 +34,7 @@ function route(q){
  if(q.action==='clientiAuto'){if(!adm)throw new Error('Nu aveți permisiunea');return{ok:actualizeazaClienti()};}
  if(!SCHEMA[q.sheet])throw new Error('Tabel invalid');
  if(q.action==='list'){if(q.sheet==='Utilizatori'&&!adm)throw new Error('Nu aveți permisiunea');const r=rows_(q.sheet);return{headers:r.h,rows:r.rows};}
+ if(q.action==='del'&&q.sheet==='MateriiPrime')throw new Error('Materiile prime nu pot fi șterse (sunt folosite în rețete).');
  const w=me.scriere==='*'||me.scriere.split(',').includes(q.sheet);
  const can=adm||(w&&(['save','saveMany'].includes(q.action)||(q.action==='del'&&!['Scanari','Utilizatori'].includes(q.sheet))));
  if(!can)throw new Error('Nu aveți permisiunea');

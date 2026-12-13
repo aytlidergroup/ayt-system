@@ -41,7 +41,7 @@ export async function render(el,u){
     const S2=f=>+L.reduce((a,r)=>a+f(r),0).toFixed(1);tot=()=>{const q=[r=>r.st,r=>r.v,r=>r.pd,r=>r.need,r=>r.avg,r=>r.w1,r=>r.w2,r=>r.w3,r=>r.w4];q.forEach((f,i)=>{tr.children[3+i].innerHTML='<b>'+S2(f)+'</b>';});};tot();mat(nxt);}
   let tot=()=>{};
   function mat(nxt){const m={},fr=new Set();PL.filter(x=>nd(x.saptamana)===nxt&&+x.cantitate>0).forEach(l=>{const kg=+l.cantitate*+l.dimensiune,rc=R.filter(r=>+r.produs===+l.produs);
-      if(!rc.length){fr.add(l.produs);return;}rc.forEach(r=>{m[+r.materie]=(m[+r.materie]||0)+kg*(+r.procent||0)/100;});});
+      if(!rc.length){fr.add(l.produs);return;}const sm=rc.reduce((a,r)=>a+(+r.procent||0),0)||1;rc.forEach(r=>{m[+r.materie]=(m[+r.materie]||0)+kg*(+r.procent||0)/sm;});});
     const t=$('m');t.innerHTML='<thead><tr><th class="n">#</th><th>Cod</th><th>Materie primă</th><th class="r">Necesar (kg)</th><th class="r">Cost (lei)</th></tr></thead><tbody></tbody>';
     const E=Object.entries(m).sort((a,b)=>b[1]-a[1]);let ct=0;if(!E.length)t.tBodies[0].innerHTML='<tr><td colspan="5" class="mut">Introduceți necesarul pentru produse care au rețetă.</td></tr>';
     E.forEach(([k,v],i)=>{const mp=M.find(x=>+x.cod===+k)||{},cost=v*(+mp.pret_kg||0),tr=document.createElement('tr');ct+=cost;tr.innerHTML='<td class="n"></td><td></td><td></td><td class="r"></td><td class="r"></td>';const c=tr.children;
