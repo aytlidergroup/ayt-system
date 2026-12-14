@@ -1,5 +1,6 @@
 import{list}from'../js/api.js';
 import{LISTA}from'../js/widgeturi.js';
+import{mutabil}from'../js/mutare.js';
 export async function render(el,u){
   const K='w:'+u.utilizator;let act;try{act=JSON.parse(localStorage.getItem(K));}catch(e){}if(!Array.isArray(act))act=LISTA.slice();
   const cache={},load=s=>cache[s]||(cache[s]=list(s).then(x=>x.rows)),ctx={u,load};
@@ -11,7 +12,8 @@ export async function render(el,u){
   function meniu(){const m=$('mn');m.innerHTML='<b>Widgeturi afișate</b>';LISTA.forEach(id=>{const l=document.createElement('label'),c=document.createElement('input');l.style.cssText='display:flex;gap:10px;align-items:center;margin-top:8px';c.type='checkbox';c.style.cssText='width:22px;height:22px;padding:0';c.checked=act.includes(id);
     c.onchange=()=>{act=c.checked?[...act,id]:act.filter(x=>x!==id);save();desen();};l.append(c,M[id].titlu);m.append(l);});}
   function desen(){const g=$('g');g.innerHTML='';if(!act.length){g.innerHTML='<p class="mut">Niciun widget. Apăsați „+ Adaugă widget”.</p>';}
-    act.filter(id=>M[id]).forEach(id=>{const c=document.createElement('div');c.className='glass pnl';c.innerHTML='<div class="hd"><b></b><button class="x" title="Ascunde">✕</button></div><div class="wb">…</div>';
+    act.filter(id=>M[id]).forEach(id=>{const c=document.createElement('div');c.className='glass pnl';c.dataset.mid=id;c.innerHTML='<div class="hd"><b></b><button class="x" title="Ascunde">✕</button></div><div class="wb">…</div>';
       c.querySelector('b').textContent=M[id].titlu;c.querySelector('.x').onclick=()=>{act=act.filter(x=>x!==id);save();desen();meniu();};g.append(c);
-      Promise.resolve().then(()=>M[id].render(c.querySelector('.wb'),ctx)).catch(e=>{c.querySelector('.wb').textContent='Eroare: '+e.message;});});}
+      Promise.resolve().then(()=>M[id].render(c.querySelector('.wb'),ctx)).catch(e=>{c.querySelector('.wb').textContent='Eroare: '+e.message;});});
+    mutabil([g],{onEnd:()=>{act=[...g.children].filter(x=>x.dataset.mid).map(x=>x.dataset.mid);save();meniu();}});}
   $('ad').onclick=()=>{$('mn').hidden=!$('mn').hidden;};meniu();desen();}

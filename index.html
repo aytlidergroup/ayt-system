@@ -3,36 +3,42 @@
 <body><div id="app"><p style="text-align:center;margin:30vh auto 0">Se încarcă…</p></div>
 <script type="module">
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
-let api;try{api=await import('./js/api.js');}catch(e){app.innerHTML='<div class="box glass"><h2>Eroare de încărcare</h2><p>Fișierul js/api.js nu a putut fi încărcat. Verificați că folderele js, css și pagini sunt încărcate exact ca în arhivă.</p><p class="err"></p></div>';app.querySelector('.err').textContent=e.message;throw e;}
+let api;try{api=await import('./js/api.js');}catch(e){app.innerHTML='<div class="box glass"><h2>Eroare de încărcare</h2><p>Fișierul js/api.js (sau js/config.js) nu a putut fi încărcat. Verificați că folderele js, css și pagini sunt încărcate exact ca în arhivă.</p><p class="err"></p></div>';app.querySelector('.err').textContent=e.message;throw e;}
+let mut=null;try{mut=await import('./js/mutare.js');}catch(e){}
 const{login,me,logout}=api;
 const N={acasa:['🏠','Acasă'],iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],productie:['🏭','Producție'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
 // Submeniuri: pentru o secțiune nouă adăugați aici elementele ([id fișier, etichetă])
 const SUBS={productie:[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']],admin:[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Utilizatori','Utilizatori']]};
-let ok=[],ls={productie:'plan',admin:'Produse'},req=0;
+let ok=[],SB={},ls={productie:'plan',admin:'Produse'},req=0,ob=null;
 function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2><input id="u" placeholder="Utilizator" autocomplete="username"><input id="p" type="password" placeholder="Parolă" autocomplete="current-password"><button class="btn p" id="go">Intră</button><div id="e" class="err"></div></div>';
-  const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){api.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/api.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/api.js':x.message;}};
+  const go=async()=>{$('e').textContent='';try{const r=await login($('u').value,$('p').value);if(r.pagini===undefined){api.clear();throw new Error('Apps Script nu este actualizat (câmpuri primite: '+Object.keys(r).join(', ')+'). Verificați adresa din js/config.js și Deploy > Manage deployments > New version.');}start();}catch(x){$('e').textContent=api.URL.includes('PUT_')?'Adresa Apps Script nu este setată în js/config.js':x.message;}};
   $('go').onclick=go;$('p').onkeydown=e=>{if(e.key==='Enter')go();};}
 function start(){const u=me();if(!u||u.pagini===undefined){api.clear();return loginView();}
-  const all=u.rol==='admin'||u.pagini==='*',has=k=>u.pagini.split(',').includes(k);
-  ok=Object.keys(N).filter(k=>k==='acasa'||(k==='admin'?u.rol==='admin':all||has(k)||(k==='productie'&&has('plan'))));
-  const items=ok.map(k=>'<button class="mi" data-k="'+k+'"><span>'+N[k][0]+'</span><b>'+N[k][1]+'</b></button>'+(SUBS[k]?'<div class="sub" data-p="'+k+'" hidden>'+SUBS[k].map(s=>'<button class="mi" data-p="'+k+'" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>':'')).join('');
+  const all=u.rol==='admin'||u.pagini==='*',has=k=>u.pagini.split(',').map(x=>x.trim()).includes(k);
+  const subOk=(k,s)=>all||has(k)||has(k+'.'+s)||(k==='productie'&&s==='plan'&&has('plan'));
+  SB={};Object.keys(SUBS).forEach(k=>{SB[k]=k==='admin'?SUBS[k]:SUBS[k].filter(s=>subOk(k,s[0]));});
+  ok=Object.keys(N).filter(k=>k==='acasa'||(k==='admin'?u.rol==='admin':SB[k]?SB[k].length>0:all||has(k)));
+  const items=ok.map(k=>'<button class="mi" data-k="'+k+'"><span>'+N[k][0]+'</span><b>'+N[k][1]+'</b></button>'+(SB[k]?'<div class="sub" data-p="'+k+'" hidden>'+SB[k].map(s=>'<button class="mi" data-p="'+k+'" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>':'')).join('');
   app.innerHTML='<div id="bd"></div><aside id="sb" class="glass"><img class="lg" src="logo.png" alt="" onerror="this.remove()"><div class="usr"><b id="un"></b><small id="ur"></small></div>'+items+'<button class="mi out" id="out"><span>↩︎</span><b>Ieși</b></button></aside><div id="ct"><header id="tp" class="glass"><button class="btn s" id="mn">☰</button><b id="tt"></b></header><main id="v"></main></div>';
   const close=()=>document.body.classList.remove('mo');
   $('out').onclick=logout;$('un').textContent=u.utilizator;$('ur').textContent=u.rol==='admin'?'Administrator':'Utilizator';
   $('mn').onclick=()=>document.body.classList.toggle('mo');$('bd').onclick=close;
-  app.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;location.hash=SUBS[k]?k+'/'+ls[k]:k;if(!SUBS[k])close();});
+  app.querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;location.hash=SB[k]?k+'/'+ls[k]:k;if(!SB[k])close();});
   app.querySelectorAll('button[data-s]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.p+'/'+b.dataset.s;close();});
   if(!window._hc){window._hc=1;window.addEventListener('hashchange',()=>{if(me()&&$('v'))route();});}
   route();}
-async function route(){const[k0,s0]=location.hash.slice(1).split('/'),k=ok.includes(k0)?k0:ok[0],sb=SUBS[k],s=sb?(sb.some(x=>x[0]===s0)?s0:ls[k]):'';if(sb)ls[k]=s;
+async function route(){const[k0,s0]=location.hash.slice(1).split('/'),k=ok.includes(k0)?k0:ok[0],sb=SB[k],s=sb?(sb.some(x=>x[0]===s0)?s0:(sb.some(x=>x[0]===ls[k])?ls[k]:sb[0][0])):'';if(sb)ls[k]=s;
   app.querySelectorAll('button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
   app.querySelectorAll('.sub').forEach(d=>{d.hidden=d.dataset.p!==k;});
   app.querySelectorAll('button[data-s]').forEach(b=>b.classList.toggle('on',b.dataset.p===k&&b.dataset.s===s));
   $('tt').textContent=sb?N[k][1]+' · '+sb.find(x=>x[0]===s)[1]:N[k][1];
-  const v=$('v'),my=++req;v.textContent='…';
+  const v=$('v'),my=++req;if(ob)ob.disconnect();v.textContent='…';
   let ex=true;try{ex=(await fetch('./pagini/'+k+'.js',{method:'HEAD'})).ok;}catch(e){}if(my!==req)return;
   if(!ex){v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Această secțiune nu este încă disponibilă.';return;}
-  try{const m=await import('./pagini/'+k+'.js');if(my!==req)return;v.textContent='';await m.render(v,me(),s);}
+  try{const m=await import('./pagini/'+k+'.js');if(my!==req)return;v.textContent='';await m.render(v,me(),s);if(my!==req)return;
+    // orice bloc (tabel / panou) din pagină poate fi mutat cu mânerul ⠿; se reaplică automat când pagina își schimbă conținutul
+    if(mut){const ap=()=>{if(my!==req)return;ob.disconnect();try{mut.mutabil([v],{key:k+'/'+s});}catch(e){}ob.observe(v,{childList:true});};
+      ob=new MutationObserver(()=>{clearTimeout(ob._t);ob._t=setTimeout(ap,60);});ap();}}
   catch(x){if(my!==req)return;v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Eroare la încărcarea paginii „'+k+'”: '+x.message+' — verificați că toate fișierele din js/ și pagini/ sunt încărcate (inclusiv js/cautare.js).';}}
 (async()=>{if(!me())return loginView();try{await api.refresh();start();}catch(e){if(/Autentificare/.test(e.message)){api.clear();loginView();}else start();}})();
 </script></body></html>
