@@ -1,11 +1,15 @@
 // Google Sheet > Extensions > Apps Script. Rulați setup() o dată (după fiecare actualizare), apoi Deploy > Manage deployments > New version
-const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator'],Plan:['id','saptamana','produs','dimensiune','cantitate']};
+const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
 function setup(){const ss=SpreadsheetApp.getActive();
  for(const k in SCHEMA){const s=ss.getSheetByName(k)||ss.insertSheet(k);if(s.getLastRow()===0)s.appendRow(SCHEMA[k]);}
  migr_(ss);
  const u=ss.getSheetByName('Utilizatori');if(u.getLastRow()<2)u.appendRow(['admin','1234','admin','*','*']);
  const d=ss.getSheetByName('DimensiuniDoner');
  if(d.getLastRow()<2)[[5,3,7.5],[10,7.51,12.5],[15,12.51,17.5],[20,17.51,22.5],[25,22.51,27.5],[30,27.51,35],[40,35.01,45],[50,45.01,55],[60,55.01,70],[80,70.01,90],[100,90.01,200]].forEach(r=>d.appendRow(r));
+ const tc=ss.getSheetByName('TransariCategorii');
+ if(tc.getLastRow()<2){const D=['Manzat','Vita Superioara','Vita adulta','Oaie'];tc.getRange(2,1,D.length,3).setValues(D.map((n,i)=>[i+1,n,i+1]));
+  const L=['Gat Cu Os','Piept Cu Os','Piept Fara Os','Piept Fasonat (Felii Uscate)','Rasol Cu Os','Spata Cu Os','Spata Fara Os','Pulpa Cu Os','Pulpa Fara Os','Pulpa Fasonat','Antricot Cu Os','Antricot Fara Os','Vrabioara Fara Os','Vrabioara Fasonat','Muschi Ne Fasonat','Muschi Fasonat','T-Bon','CML','OASE','Seu','Coada','Tomahawk','Felii (pulpa, spata)'],rows=[];let id=1;
+  D.forEach((n,ci)=>L.forEach((t,i)=>rows.push([id++,ci+1,t,i+1])));const tt=ss.getSheetByName('TransariTaieturi');if(tt.getLastRow()<2)tt.getRange(2,1,rows.length,4).setValues(rows);}
  if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='actualizeazaClienti'))ScriptApp.newTrigger('actualizeazaClienti').timeBased().everyDays(1).atHour(3).create();}
 function migr_(ss){
  const hd=n=>{const s=ss.getSheetByName(n);return[s,s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0]];};

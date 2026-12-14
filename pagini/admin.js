@@ -48,7 +48,9 @@ async function pc(el){
 const setOf=s=>String(s??'').split(',').map(x=>x.trim()).filter(Boolean);
 const PAG=[['iesire','Ieșire (scanare livrări)'],['intrare','Intrare (scanare producție)'],['comenzi','Comenzi'],['facturi','Facturi'],['stoc','Stoc']];
 const PROD=[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']];
-const SCR=[['Comenzi','Comenzi: adaugă / modifică / șterge linii',['Comenzi']],['Scanari','Înregistrare scanări Intrare / Ieșire',['Scanari']],['Plan','Plan de producție (Necesar)',['Plan']],['Retete','Rețete produse',['Retete']],['Semi','Semiprocesate (rețete + prețuri)',['ReteteSemi','MateriiPrime']],['MP','Materii prime (preț, categorie)',['MateriiPrime']],['PC','Produse client',['ProduseClient']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['Soferi','Șoferi',['Soferi']],['Dim','Dimensiuni döner',['DimensiuniDoner']]];
+const TRN=[['zilnic','Tranșare (introducere zilnică)'],['raport','Rapoarte tranșare']];
+const GR=[['productie','Producție',PROD],['transari','Tranșare',TRN]];
+const SCR=[['Comenzi','Comenzi: adaugă / modifică / șterge linii',['Comenzi']],['Scanari','Înregistrare scanări Intrare / Ieșire',['Scanari']],['Plan','Plan de producție (Necesar)',['Plan']],['Retete','Rețete produse',['Retete']],['Semi','Semiprocesate (rețete + prețuri)',['ReteteSemi','MateriiPrime']],['MP','Materii prime (preț, categorie)',['MateriiPrime']],['Tr','Tranșare: introducere date zilnice',['Transari']],['TrS','Tranșare: setări (categorii, tăieturi, prețuri)',['TransariCategorii','TransariTaieturi','TransariPreturi']],['PC','Produse client',['ProduseClient']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['Soferi','Șoferi',['Soferi']],['Dim','Dimensiuni döner',['DimensiuniDoner']]];
 const sumar=r=>{const p=setOf(r.pagini),s=setOf(r.scriere);return(p.includes('*')?'toate paginile':p.length+' pagini')+' · '+(s.includes('*')?'modifică tot':s.length+' tabele modificabile');};
 async function ut(el,me){
   let U;try{U=(await list('Utilizatori')).rows;}catch(e){el.innerHTML='<h2>Utilizatori</h2><p class="err"></p>';el.querySelector('.err').textContent=e.message;return;}
@@ -56,20 +58,23 @@ async function ut(el,me){
   const $=i=>el.querySelector('#'+i);
   function draw(){const L=gaseste(U,$('f').value,r=>r.utilizator),t=$('t');$('n').textContent=L.length+' utilizatori';t.innerHTML='<thead><tr><th>Utilizator</th><th>Rol</th><th>Acces</th></tr></thead><tbody></tbody>';
     L.forEach(r=>{const tr=document.createElement('tr');tr.className='clk';tr.innerHTML='<td></td><td></td><td></td>';tr.children[0].textContent=r.utilizator;tr.children[1].textContent=r.rol;tr.children[2].textContent=r.rol==='admin'?'Acces total':sumar(r);tr.onclick=()=>edit(r);t.tBodies[0].append(tr);});}
-  const box=(txt,on,fn,cls,sub)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!on;c.onchange=()=>fn(c.checked,c);if(cls)l.className=cls;l.append(c);const s=document.createElement('span');s.textContent=txt;l.append(s);if(sub){const m=document.createElement('small');m.textContent=sub;s.append(m);}return l;};
+  const box=(txt,on,fn,cls)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!on;c.onchange=()=>fn(c.checked,c);if(cls)l.className=cls;l.append(c);const s=document.createElement('span');s.textContent=txt;l.append(s);return l;};
   function edit(r){const ad=r.rol==='admin',P0=new Set(setOf(r.pagini)),S0=new Set(setOf(r.scriere)),aP=P0.has('*'),aS=S0.has('*');
-    const pg={},pr={},sc={};PAG.forEach(([k])=>pg[k]=aP||P0.has(k));PROD.forEach(([k])=>pr[k]=aP||P0.has('productie')||P0.has('productie.'+k)||(k==='plan'&&P0.has('plan')));SCR.forEach(([k,,m])=>sc[k]=aS||m.every(x=>S0.has(x)));
+    const pg={},gs={},sc={};PAG.forEach(([k])=>pg[k]=aP||P0.has(k));
+    GR.forEach(([g,,L])=>L.forEach(([k])=>gs[g+'.'+k]=aP||P0.has(g)||P0.has(g+'.'+k)||(g==='productie'&&k==='plan'&&P0.has('plan'))));
+    SCR.forEach(([k,,m])=>sc[k]=aS||m.every(x=>S0.has(x)));
     const e=$('ed');e.innerHTML='<div class="glass pnl"><div class="hd"><b id="en"></b><span class="mut" id="sv"></span><button class="btn s" id="cl">Închide</button></div><div class="bar"><label>Parolă<input id="pw" style="width:170px"></label><label>Rol<select id="rl"><option>user</option><option>admin</option></select></label><button class="btn d s" id="dl">Șterge utilizatorul</button></div><p class="mut" id="nt"></p><h3 style="margin:14px 0 8px">Pagini vizibile</h3><div class="perm" id="pp"></div><h3 style="margin:14px 0 8px">Poate modifica</h3><div class="perm" id="ps"></div></div>';
     const q=i=>e.querySelector('#'+i);q('en').textContent=r.utilizator;q('pw').value=r.parola??'';q('rl').value=r.rol||'user';
     q('nt').textContent=ad?'Administratorii au acces la tot; bifele nu se aplică.':'Pagina „Acasă” este vizibilă pentru toți. Bifați ce poate vedea și ce poate modifica acest utilizator.';
     const flash=()=>{q('sv').textContent='Salvat ✓';setTimeout(()=>{if(q('sv'))q('sv').textContent='';},1200);};
-    const store=async()=>{const pa=PAG.filter(([k])=>pg[k]).map(([k])=>k),ps=PROD.filter(([k])=>pr[k]).map(([k])=>k);if(ps.length===PROD.length)pa.push('productie');else ps.forEach(k=>pa.push('productie.'+k));
+    const store=async()=>{const pa=PAG.filter(([k])=>pg[k]).map(([k])=>k);
+      GR.forEach(([g,,L])=>{const on=L.filter(([k])=>gs[g+'.'+k]);if(on.length===L.length)pa.push(g);else on.forEach(([k])=>pa.push(g+'.'+k));});
       const sh=new Set();SCR.forEach(([k,,m])=>{if(sc[k])m.forEach(x=>sh.add(x));});r.pagini=pa.join(',');r.scriere=[...sh].join(',');
       try{await save('Utilizatori',r);flash();draw();}catch(x){alert(x.message);}};
     const pp=q('pp');PAG.forEach(([k,l])=>pp.append(box(l,pg[k],v=>{pg[k]=v;store();})));
-    const par=box('Producție (toate)',PROD.every(([k])=>pr[k]),(v)=>{PROD.forEach(([k])=>pr[k]=v);kids.forEach((c,i)=>c.firstChild.checked=v);store();});pp.append(par);
-    const kids=PROD.map(([k,l])=>{const b=box(l,pr[k],v=>{pr[k]=v;par.firstChild.checked=PROD.every(([x])=>pr[x]);par.firstChild.indeterminate=!par.firstChild.checked&&PROD.some(([x])=>pr[x]);store();},'sub');pp.append(b);return b;});
-    par.firstChild.indeterminate=!par.firstChild.checked&&PROD.some(([x])=>pr[x]);
+    GR.forEach(([g,t,L])=>{const kids=[],ind=()=>{par.firstChild.checked=L.every(([x])=>gs[g+'.'+x]);par.firstChild.indeterminate=!par.firstChild.checked&&L.some(([x])=>gs[g+'.'+x]);};
+      const par=box(t+' (toate)',L.every(([k])=>gs[g+'.'+k]),v=>{L.forEach(([k])=>gs[g+'.'+k]=v);kids.forEach(c=>c.firstChild.checked=v);store();});pp.append(par);
+      L.forEach(([k,l])=>{const b=box(l,gs[g+'.'+k],v=>{gs[g+'.'+k]=v;ind();store();},'sub');kids.push(b);pp.append(b);});ind();});
     const ps=q('ps');SCR.forEach(([k,l])=>ps.append(box(l,sc[k],v=>{sc[k]=v;store();})));
     if(ad)e.querySelectorAll('.perm input').forEach(i=>i.disabled=true);
     q('pw').onchange=async()=>{r.parola=q('pw').value;try{await save('Utilizatori',r);flash();}catch(x){alert(x.message);}};
