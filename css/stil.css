@@ -75,3 +75,4 @@ body.mo #sb{transform:none}
 .gd td.tt,.gd th.tt{position:sticky;right:0;z-index:2;background:var(--gp);font-weight:700;text-align:right;min-width:74px}
 .gd tr.sec td{background:var(--a);color:#fff;font-weight:700;border-color:var(--a)}.gd tr.calc td:not(.lbl){background:rgba(0,122,255,.07)}
 .gd tr.fire td:not(.lbl){background:rgba(0,122,255,.22);font-weight:600}.gd td{text-align:right}.gd td.auto{font-style:italic;color:var(--a)}.gd td.neg{color:var(--err);font-weight:700}
+.tb tr.act td{background:rgba(0,122,255,.18)}

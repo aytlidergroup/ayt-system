@@ -1,9 +1,9 @@
 import{list,save,del,call}from'../js/api.js';
 import{combo,nrm,gaseste}from'../js/cautare.js';
 import{eticheta}from'../js/utile.js';
-const T={Produse:'Produse',Clienti:'Clienți',ProduseClient:'Produse client',Soferi:'Șoferi',DimensiuniDoner:'Dimensiuni döner',Utilizatori:'Utilizatori'};
-const L={cod:'Cod',denumire:'Denumire',tip:'Tip',kg_unitate:'Kg',id:'ID',activ:'Activ',nume:'Nume',dimensiune:'Dim. (kg)',min:'Min kg',max:'Max kg',pret_kg:'Preț / kg (lei)',utilizator:'Utilizator',parola:'Parolă',rol:'Rol',pagini:'Pagini',scriere:'Scriere'};
-const H={pagini:'iesire,facturi sau *',scriere:'Scanari,Comenzi,Plan'},SEL={tip:['cutie','kg','doner'],rol:['admin','user'],activ:['Activ','Inactiv']};
+const T={Produse:'Produse',Clienti:'Clienți',ProduseClient:'Produse client',Soferi:'Șoferi',DimensiuniDoner:'Dimensiuni döner',DimensiuniBurger:'Dimensiuni burger',Utilizatori:'Utilizatori'};
+const L={cod:'Cod',denumire:'Denumire',tip:'Tip',kg_unitate:'Kg',id:'ID',activ:'Activ',nume:'Nume',dimensiune:'Dim. (kg)',gramaj:'Gramaj (g)',min:'Min kg',max:'Max kg',pret_kg:'Preț / kg (lei)',utilizator:'Utilizator',parola:'Parolă',rol:'Rol',pagini:'Pagini',scriere:'Scriere'};
+const H={pagini:'iesire,facturi sau *',scriere:'Scanari,Comenzi,Plan'},SEL={tip:['cutie','kg','doner','burger'],rol:['admin','user'],activ:['Activ','Inactiv']};
 const err=(el,e)=>{el.innerHTML='<p class="err"></p>';el.firstChild.textContent=e.message;};
 export async function render(el,u,sub='Produse'){
   if(sub==='ProduseClient')return pc(el);
@@ -50,7 +50,7 @@ const PAG=[['iesire','Ieșire (scanare livrări)'],['intrare','Intrare (scanare 
 const PROD=[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']];
 const TRN=[['zilnic','Tranșare (introducere zilnică)'],['raport','Rapoarte tranșare']];
 const GR=[['productie','Producție',PROD],['transari','Tranșare',TRN]];
-const SCR=[['Comenzi','Comenzi: adaugă / modifică / șterge linii',['Comenzi']],['Scanari','Înregistrare scanări Intrare / Ieșire',['Scanari']],['Plan','Plan de producție (Necesar)',['Plan']],['Retete','Rețete produse',['Retete']],['Semi','Semiprocesate (rețete + prețuri)',['ReteteSemi','MateriiPrime']],['MP','Materii prime (preț, categorie)',['MateriiPrime']],['Tr','Tranșare: introducere date zilnice',['Transari']],['TrS','Tranșare: setări (categorii, tăieturi, prețuri)',['TransariCategorii','TransariTaieturi','TransariPreturi']],['PC','Produse client',['ProduseClient']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['Soferi','Șoferi',['Soferi']],['Dim','Dimensiuni döner',['DimensiuniDoner']]];
+const SCR=[['Comenzi','Comenzi: adaugă / modifică / șterge linii',['Comenzi']],['Scanari','Înregistrare scanări Intrare / Ieșire',['Scanari']],['Plan','Plan de producție (Necesar)',['Plan']],['Retete','Rețete produse',['Retete']],['Semi','Semiprocesate (rețete + prețuri)',['ReteteSemi','MateriiPrime']],['MP','Materii prime (preț, categorie)',['MateriiPrime']],['Tr','Tranșare: introducere date zilnice',['Transari']],['TrS','Tranșare: setări (categorii, tăieturi, prețuri)',['TransariCategorii','TransariTaieturi','TransariPreturi']],['PC','Produse client',['ProduseClient']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['Soferi','Șoferi',['Soferi']],['Dim','Dimensiuni döner / burger',['DimensiuniDoner','DimensiuniBurger']]];
 const sumar=r=>{const p=setOf(r.pagini),s=setOf(r.scriere);return(p.includes('*')?'toate paginile':p.length+' pagini')+' · '+(s.includes('*')?'modifică tot':s.length+' tabele modificabile');};
 async function ut(el,me){
   let U;try{U=(await list('Utilizatori')).rows;}catch(e){el.innerHTML='<h2>Utilizatori</h2><p class="err"></p>';el.querySelector('.err').textContent=e.message;return;}

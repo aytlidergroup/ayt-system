@@ -8,7 +8,7 @@ let mut=null,exp=null;try{mut=await import('./js/mutare.js');}catch(e){}try{exp=
 const{login,me,logout}=api;
 const N={acasa:['🏠','Acasă'],iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],productie:['🏭','Producție'],transari:['🥩','Tranșare'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
 // Submeniuri: pentru o secțiune nouă adăugați aici elementele ([id fișier, etichetă])
-const SUBS={transari:[['zilnic','Tranșare'],['raport','Rapoarte']],productie:[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']],admin:[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['Utilizatori','Utilizatori']]};
+const SUBS={transari:[['zilnic','Tranșare'],['raport','Rapoarte']],productie:[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']],admin:[['Produse','Produse'],['Clienti','Clienți'],['ProduseClient','Produse client'],['Soferi','Șoferi'],['DimensiuniDoner','Dimensiuni döner'],['DimensiuniBurger','Dimensiuni burger'],['Utilizatori','Utilizatori']]};
 let ok=[],SB={},ls={productie:'plan',transari:'zilnic',admin:'Produse'},req=0,ob=null;
 // Enter în orice celulă editabilă dintr-un tabel mută cursorul pe rândul următor din aceeași coloană (Shift+Enter = rândul de sus)
 function enterJos(e){if(e.key!=='Enter'||e.isComposing)return;const i=e.target;if(!i||i.tagName!=='INPUT'||['checkbox','radio','button','date'].includes(i.type)||i.closest('.cb')||!i.closest('table.tb')||i.closest('table.gd'))return;
