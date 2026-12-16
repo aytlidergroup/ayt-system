@@ -1,11 +1,12 @@
 // Google Sheet > Extensions > Apps Script. Rulați setup() o dată (după fiecare actualizare), apoi Deploy > Manage deployments > New version
-const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator','sofer','linie'],DimensiuniBurger:['gramaj'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
+const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator','sofer','linie'],DimensiuniBurger:['gramaj'],Livrari:['id','data','sofer','client','status','ora','utilizator'],OrdineCurse:['id','sofer','client','ordine'],Chat:['id','data','ora','sender','text'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
 function setup(){const ss=SpreadsheetApp.getActive();
  for(const k in SCHEMA){const s=ss.getSheetByName(k)||ss.insertSheet(k);if(s.getLastRow()===0)s.appendRow(SCHEMA[k]);}
  migr_(ss);
  const u=ss.getSheetByName('Utilizatori');if(u.getLastRow()<2)u.appendRow(['admin','1234','admin','*','*']);
  const d=ss.getSheetByName('DimensiuniDoner');
  if(d.getLastRow()<2)[[5,3,7.5],[10,7.51,12.5],[15,12.51,17.5],[20,17.51,22.5],[25,22.51,27.5],[30,27.51,35],[40,35.01,45],[50,45.01,55],[60,55.01,70],[80,70.01,90],[100,90.01,200]].forEach(r=>d.appendRow(r));
+ if(!ss.getSheetByName('LOCATION')){const l=ss.insertSheet('LOCATION');l.appendRow(['Number','Name','Address','MapAddress','Longitude','Latitude','Region','City','Detali','Photo']);}
  const db=ss.getSheetByName('DimensiuniBurger');if(db.getLastRow()<2)db.getRange(2,1,6,1).setValues([[80],[100],[130],[150],[180],[200]]);
  const tc=ss.getSheetByName('TransariCategorii');
  if(tc.getLastRow()<2){const D=['Manzat','Vita Superioara','Vita adulta','Oaie'];tc.getRange(2,1,D.length,3).setValues(D.map((n,i)=>[i+1,n,i+1]));
@@ -37,6 +38,12 @@ function route(q){
  const me=usr_(chk_(q.token)),adm=me.rol==='admin';
  if(q.action==='me')return{user:me};
  if(q.action==='clientiAuto'){if(!adm)throw new Error('Nu aveți permisiunea');return{ok:actualizeazaClienti()};}
+ const wr=sh=>adm||me.scriere==='*'||me.scriere.split(',').includes(sh);
+ if(q.action==='locGetAll')return locAll_();
+ if(q.action==='locPhoto')return{photo:String(locSheet_().getRange(+q.row,10).getValue()||'')};
+ if(q.action==='locUpdate'||q.action==='locAdd'){if(!wr('LOCATION'))throw new Error('Nu aveți permisiunea');return q.action==='locUpdate'?locUpd_(q.d):locAdd_(q.d);}
+ if(q.action==='chatList')return chatList_(q);
+ if(q.action==='chatSend')return chatSend_(q,me);
  if(!SCHEMA[q.sheet])throw new Error('Tabel invalid');
  if(q.action==='list'){if(q.sheet==='Utilizatori'&&!adm)throw new Error('Nu aveți permisiunea');const r=rows_(q.sheet);return{headers:r.h,rows:r.rows};}
  if(q.action==='del'&&q.sheet==='MateriiPrime')throw new Error('Materiile prime nu pot fi șterse (sunt folosite în rețete).');
@@ -53,6 +60,22 @@ function route(q){
   if(q.sheet==='Comenzi'&&+q.row.cantitate>0)react_([q.row.client]);return{ok:1};}
  if(q.action==='del'){if(i>=0)r.s.deleteRow(i+2);return{ok:1};}
  throw new Error('Operațiune invalidă');}
+// ===== LOCATION (foaia cu locații: A=Number B=Name C=Address D=MapAddress E=Longitude F=Latitude G=Region H=City I=Detali J=Photo) =====
+function locSheet_(){const s=SpreadsheetApp.getActive().getSheetByName('LOCATION');if(!s)throw new Error('Foaia LOCATION lipsește. Copiați-o în acest Google Sheet sau rulați setup().');return s;}
+function locAll_(){const s=locSheet_(),n=s.getLastRow();if(n<2)return{data:[],cityOptions:[]};const v=s.getRange(2,1,n-1,10).getValues(),rows=[],cs={};
+ v.forEach((r,i)=>{if(!r[0]&&!r[1])return;const city=String(r[7]||'').trim();if(city)cs[city]=1;
+  rows.push({rowIndex:i+2,number:r[0],name:r[1],address:r[2],mapAddress:r[3],lng:r[4],lat:r[5],region:String(r[6]||'').trim(),hValue:city,detali:String(r[8]||'').trim(),photo:String(r[9]||'').trim()?'1':''});});
+ return{data:rows,cityOptions:Object.keys(cs).sort((a,b)=>a.localeCompare(b,'ro'))};}
+function locRow_(o,keepPhoto){return[o.number||'',o.name||'',o.address||'',o.mapAddress||'',o.lng||'',o.lat||'',o.region||'',o.region||'',o.detali||'',o.photo===undefined?keepPhoto:(o.photo||'')];}
+function locUpd_(o){const s=locSheet_(),r=Number(o&&o.rowIndex);if(!(r>=2&&r<=s.getMaxRows()))throw new Error('Rând invalid');const keep=s.getRange(r,10).getValue();s.getRange(r,1,1,10).setValues([locRow_(o,keep)]);return{ok:1};}
+function locAdd_(o){locSheet_().appendRow(locRow_(o,''));return{ok:1};}
+// ===== Chat zilnic: se păstrează doar mesajele de azi =====
+function chatDay_(){const ss=SpreadsheetApp.getActive();return Number(Utilities.formatDate(new Date(),ss.getSpreadsheetTimeZone(),'yyyyMMdd'));}
+function chatClean_(sh,today){const v=sh.getDataRange().getValues();for(let i=v.length-1;i>=1;i--)if(Number(v[i][1])!==today)sh.deleteRow(i+1);}
+function chatList_(q){const sh=SpreadsheetApp.getActive().getSheetByName('Chat'),t=chatDay_();chatClean_(sh,t);const v=sh.getDataRange().getValues();v.shift();
+ return{today:t,messages:v.filter(r=>+r[0]>(+q.since||0)).map(r=>({id:+r[0],time:String(r[2]),sender:String(r[3]),text:String(r[4])})).sort((a,b)=>a.id-b.id)};}
+function chatSend_(q,me){const sh=SpreadsheetApp.getActive().getSheetByName('Chat'),t=chatDay_(),tx=String(q.text||'').trim().slice(0,500);if(!tx)throw new Error('Mesaj gol');
+ chatClean_(sh,t);sh.appendRow([Date.now(),t,Utilities.formatDate(new Date(),SpreadsheetApp.getActive().getSpreadsheetTimeZone(),'HH:mm'),me.utilizator,tx]);return{ok:1};}
 // ===== Sesiune persistentă: token semnat (HMAC), valabil ZILE zile; se invalidează dacă se schimbă parola =====
 const ZILE=30;
 function secret_(){const p=PropertiesService.getScriptProperties();let s=p.getProperty('SECRET');if(!s){s=Utilities.getUuid()+Utilities.getUuid();p.setProperty('SECRET',s);}return s;}
