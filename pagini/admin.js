@@ -48,7 +48,7 @@ async function pc(el){
 const setOf=s=>String(s??'').split(',').map(x=>x.trim()).filter(Boolean);
 const PAG=[['intrare','Intrare (scanare producție)'],['comenzi','Comenzi'],['facturi','Facturi'],['stoc','Stoc']];
 const PROD=[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']];
-const TRN=[['zilnic','Tranșare (introducere zilnică)'],['raport','Rapoarte tranșare']];
+const TRN=[['zilnic','Tranșare (introducere pe zi)'],['preturi','Prețuri tranșare'],['luna','Tabel lunar tranșare'],['raport','Rapoarte tranșare']];
 const IES=[['scanare','Scanare ieșire'],['curse','Curse șoferi']],LOC=[['harta','Hartă & locații'],['lista','Listă locații']];
 const GR=[['iesire','Ieșire',IES],['productie','Producție',PROD],['transari','Tranșare',TRN],['locatii','Locații',LOC]];
 const SCR=[['Comenzi','Comenzi: adaugă / modifică / șterge linii',['Comenzi']],['Scanari','Înregistrare scanări Intrare / Ieșire',['Scanari']],['Plan','Plan de producție (Necesar)',['Plan']],['Retete','Rețete produse',['Retete']],['Semi','Semiprocesate (rețete + prețuri)',['ReteteSemi','MateriiPrime']],['MP','Materii prime (preț, categorie)',['MateriiPrime']],['Liv','Curse: marcare «Livrat» și ordinea clienților',['Livrari','OrdineCurse']],['Loc','Locații: modificare (oraș, detalii, poză, coordonate)',['LOCATION']],['Tr','Tranșare: introducere date zilnice',['Transari']],['TrS','Tranșare: setări (categorii, tăieturi, prețuri)',['TransariCategorii','TransariTaieturi','TransariPreturi']],['PC','Produse client',['ProduseClient']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['Soferi','Șoferi',['Soferi']],['Dim','Dimensiuni döner / burger',['DimensiuniDoner','DimensiuniBurger']]];

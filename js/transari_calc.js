@@ -16,3 +16,8 @@ export function calcZi(cuts,rec,priceOf){const kg=+rec.kg||0,pa=+rec.pa||0,cost=
   return{kg,pa,cost,k,oc,fire:kg-oc,pAuto,pr,val,auto,tv,av,ak:ka,animale:+rec.animale||0};}
 export function agg(days,cuts){const A={zile:0,animale:0,kg:0,cost:0,oc:0,fire:0,tv:0,av:0,ak:0,k:{},val:{}};cuts.forEach(c=>{A.k[c.id]=0;A.val[c.id]=0;});
   days.forEach(d=>{if(!d.kg&&!d.oc&&!d.animale)return;A.zile++;['animale','kg','cost','oc','fire','tv','av','ak'].forEach(x=>A[x]+=d[x]);cuts.forEach(c=>{A.k[c.id]+=d.k[c.id]||0;A.val[c.id]+=d.val[c.id]||0;});});return A;}
+// Reparare: înregistrări vechi salvate cu id „cat|zi” (ex. 1|15) -> „cat|AAAA-LL-ZZ” (în luna curentă)
+export async function repara(TR,save,del,azi){const bad=TR.filter(r=>/^\d+\|\d{1,2}$/.test(String(r.id)));let n=0;
+  for(const r of bad){const[c,d]=String(r.id).split('|'),dd=azi.slice(0,8)+String(d).padStart(2,'0'),id=c+'|'+dd,ex=TR.find(x=>String(x.id)===id);
+    try{if(!ex){const row={...r,id,data:dd};await save('Transari',row);TR.push(row);n++;}await del('Transari',r.id);TR.splice(TR.indexOf(r),1);}catch(e){}}
+  return n;}
