@@ -9,10 +9,10 @@ export async function render(el,u){
   let P,C,D,S,SB,O,SC,PC;
   try{[P,C,D,S,SB,O,SC,PC]=(await Promise.all(['Produse','Clienti','Soferi','DimensiuniDoner','DimensiuniBurger','Comenzi','Scanari','ProduseClient'].map(list))).map(x=>x.rows);}
   catch(e){el.innerHTML='<h2>Ieșire</h2><p class="err"></p>';el.querySelector('.err').textContent=e.message+' — actualizați Cod.gs, rulați setup() și faceți New version.';return;}
-  el.innerHTML='<h2>Ieșire</h2><div class="glass pnl"><div class="bar"><label>Data<input type="date" id="d"></label><label>Șofer<select id="fd"></select></label><label class="gr">Căutare client<input id="f" placeholder="Scrieți orice parte din nume…"></label></div></div><div id="w"></div>';
+  el.innerHTML='<h2>Ieșire</h2><div class="glass pnl"><div class="bar"><label>Data<input type="date" id="d"></label><label>Șofer<select id="fd"></select></label><label class="gr">Căutare client<input id="f" placeholder="Scrieți orice parte din nume…"></label></div><p class="err" id="rn" hidden>Dată trecută — doar vizualizare (nu se poate scana, adăuga sau modifica).</p></div><div id="w"></div>';
   const $=i=>el.querySelector('#'+i),PM=c=>P.find(x=>+x.cod===+c)||{},tp=p=>String(p.tip),adm=u.rol==='admin';
   let cust='',dr='',scans=[],sc=null,active='',busy=false;$('d').value=today();
-  const date=()=>$('d').value,ofDay=d=>O.filter(o=>nd(o.data)===date()&&o.sofer===d&&+o.cantitate>0);
+  const date=()=>$('d').value,ro=()=>date()<today(),ofDay=d=>O.filter(o=>nd(o.data)===date()&&o.sofer===d&&+o.cantitate>0);
   const prior=(n,d)=>SC.filter(s=>s.tip==='iesire'&&s.client===n&&nd(s.data)===date()&&(!s.sofer||s.sofer===d)),done=(n,d)=>prior(n,d).length>0;
   const drivers=()=>[...new Set(O.filter(o=>nd(o.data)===date()&&+o.cantitate>0).map(o=>o.sofer||''))].sort();
   function fillDr(){const v=$('fd').value;$('fd').innerHTML='<option value="">Toți șoferii</option>'+drivers().map(d=>'<option value="'+d+'">'+(d||'(fără șofer)')+'</option>').join('');$('fd').value=[...$('fd').options].some(o=>o.value===v)?v:'';}
@@ -29,7 +29,7 @@ export async function render(el,u){
   const fmt=(l,v)=>cnt(l)?f1(v):f1(v)+' kg';
   const msg=(t,ok)=>{const m=$('m');if(!m)return;m.className='msg mt '+(ok?'ok':'bad');m.textContent=t;beep(ok);};
   // ===== listă: câte un tabel pentru fiecare șofer =====
-  function custs(){cust='';scans=[];if(sc){sc.stop();sc=null;}fillDr();const w=$('w');w.innerHTML='';
+  function custs(){cust='';scans=[];if(sc){sc.stop();sc=null;}fillDr();$('rn').hidden=!ro();const w=$('w');w.innerHTML='';
     const q=$('f').value,fd=$('fd').value,ds=drivers().filter(d=>!$('fd').value||d===fd);let any=false;
     ds.forEach(d=>{const all=ofDay(d),names=gaseste([...new Set(all.map(o=>o.client))],q,x=>x+' '+d);if(!names.length)return;any=true;
       const ie=names.filter(n=>done(n,d)).length,p=document.createElement('div');p.className='glass pnl mt';p.dataset.mid='d:'+d;
@@ -40,11 +40,11 @@ export async function render(el,u){
     if(!any)w.innerHTML='<div class="glass pnl mt"><span class="mut">Nu există comenzi la data aleasă.</span></div>';else mutabil([w],{key:'iesire-sofer'});}
   // ===== client deschis =====
   function pick(n,d){cust=n;dr=d;scans=[];active='';
-    if(done(n,d))return vizual(false);scanView();}
-  function vizual(){const w=$('w'),L=lines();w.innerHTML='<div class="glass pnl mt"><div class="bar"><b class="gr" id="cn"></b><button class="btn s" id="bk">← Înapoi</button></div><p class="mut">Ieșit — doar vizualizare (nu se mai poate scana).</p><div class="sc"><table class="tb" id="t"></table></div><div class="bar mt" id="ab"></div></div>';
+    if(ro()||done(n,d))return vizual();scanView();}
+  function vizual(){const w=$('w'),L=lines();w.innerHTML='<div class="glass pnl mt"><div class="bar"><b class="gr" id="cn"></b><button class="btn s" id="bk">← Înapoi</button></div><p class="'+(ro()?'err':'mut')+'">'+(ro()?'Dată trecută — doar vizualizare (nu se poate scana, adăuga sau modifica).':'Ieșit — doar vizualizare (nu se mai poate scana).')+'</p><div class="sc"><table class="tb" id="t"></table></div><div class="bar mt" id="ab"></div></div>';
     $('cn').textContent=cust+' · '+(dr||'(fără șofer)');$('bk').onclick=custs;const t=$('t');t.innerHTML='<thead><tr><th>Cod</th><th>Produs</th><th>Dim. / Gramaj</th><th class="r">Comandat</th><th class="r">Ieșit</th></tr></thead><tbody></tbody>';
     L.forEach(l=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td class="r"></td><td class="r"></td>';const c=tr.children;c[0].textContent=l.cod;c[1].textContent=l.name;c[2].textContent=lbl(l);c[3].textContent=fmt(l,l.need);c[4].textContent=fmt(l,got(l,L));t.tBodies[0].append(tr);});
-    if(adm){const b=document.createElement('button');b.className='btn';b.textContent='Redeschide pentru scanare (admin)';b.onclick=()=>{if(confirm('Redeschideți clientul pentru scanare?'))scanView();};$('ab').append(b);}}
+    if(adm&&!ro()){const b=document.createElement('button');b.className='btn';b.textContent='Redeschide pentru scanare (admin)';b.onclick=()=>{if(confirm('Redeschideți clientul pentru scanare?'))scanView();};$('ab').append(b);}}
   function scanView(){const w=$('w');
     w.innerHTML='<div class="glass pnl mt"><div class="bar"><b class="gr" id="cn"></b><button class="btn s" id="bk">← Înapoi</button></div><div id="sc" class="mt"></div><div class="msg mt" id="m"></div><div class="sc mt"><table class="tb" id="t"></table></div><div id="ps" class="mt"></div><details id="ad" class="mt"><summary class="btn">+ Adaugă produs în comandă</summary><div class="bar mt"><label class="gr">Produs<div id="cp"></div></label><label id="szl">Dim. (kg)<select id="asz"></select></label><label id="grl">Gramaj (g)<select id="agr"></select></label><label id="mdl">Mod<select id="amd"><option value="buc">buc</option><option value="kg">kg</option></select></label><label>Cantitate<input id="aq" type="number" inputmode="decimal" min="0" step="any" style="width:110px"></label><button class="btn p" id="aadd">Adaugă</button></div></details><button class="btn p mt" style="width:100%" id="fin">Finalizează</button></div>';
     $('cn').textContent=cust+' · '+(dr||'(fără șofer)');sc=scanner($('sc'),scan);

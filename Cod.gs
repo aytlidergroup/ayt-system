@@ -29,6 +29,8 @@ function dt_(v){if(v instanceof Date)return v.getTime();const t=new Date(String(
 function react_(names){const C=rows_('Clienti'),ci=C.h.indexOf('activ');[...new Set(names)].forEach(n=>{const i=C.rows.findIndex(r=>r.denumire===n);if(i>=0&&String(C.rows[i].activ)==='Inactiv')C.s.getRange(i+2,ci+1).setValue('Activ');});}
 function doPost(e){let out;try{out=route(JSON.parse(e.postData.contents));}catch(err){out={error:String(err.message||err)};}
  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);}
+function azi_(){const ss=SpreadsheetApp.getActive();return Utilities.formatDate(new Date(),ss.getSpreadsheetTimeZone(),'yyyy-MM-dd');}
+function dstr_(v){return v instanceof Date?Utilities.formatDate(v,SpreadsheetApp.getActive().getSpreadsheetTimeZone(),'yyyy-MM-dd'):String(v).slice(0,10);}
 function rows_(n){const s=SpreadsheetApp.getActive().getSheetByName(n),v=s.getDataRange().getValues(),h=v.shift();
  return{s,h,rows:v.map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]])))};}
 function route(q){
@@ -50,12 +52,15 @@ function route(q){
  const w=me.scriere==='*'||me.scriere.split(',').includes(q.sheet);
  const can=adm||(w&&(['save','saveMany'].includes(q.action)||(q.action==='del'&&!['Scanari','Utilizatori'].includes(q.sheet))));
  if(!can)throw new Error('Nu aveți permisiunea');
- const r=rows_(q.sheet);
+ const r=rows_(q.sheet),ptz=['Comenzi','Scanari'].includes(q.sheet),az=ptz?azi_():'';
+ const veche=o=>ptz&&o&&o.data!==undefined&&o.data!==''&&dstr_(o.data)<az,eroare=()=>new Error('Zi trecută: înregistrările din zilele anterioare nu mai pot fi modificate.');
  if(q.action==='saveMany'){const ix={};r.rows.forEach((x,i)=>ix[String(x[r.h[0]])]=i);const add=[];
+  q.rows.forEach(o=>{const j=ix[String(o[r.h[0]])];if(veche(o)||(j!==undefined&&veche(r.rows[j])))throw eroare();});
   q.rows.forEach(o=>{const a=r.h.map(k=>o[k]??''),i=ix[String(o[r.h[0]])];if(i===undefined)add.push(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);});
   if(add.length)r.s.getRange(r.s.getLastRow()+1,1,add.length,r.h.length).setValues(add);
   if(q.sheet==='Comenzi')react_(q.rows.filter(o=>+o.cantitate>0).map(o=>o.client));return{ok:q.rows.length};}
  const k0=r.h[0],key=q.action==='save'?q.row[k0]:q.key,i=r.rows.findIndex(x=>String(x[k0])===String(key));
+ if((q.action==='save'&&(veche(q.row)||(i>=0&&veche(r.rows[i]))))||(q.action==='del'&&i>=0&&veche(r.rows[i])))throw eroare();
  if(q.action==='save'){const a=r.h.map(k=>q.row[k]??'');if(i<0)r.s.appendRow(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);
   if(q.sheet==='Comenzi'&&+q.row.cantitate>0)react_([q.row.client]);return{ok:1};}
  if(q.action==='del'){if(i>=0)r.s.deleteRow(i+2);return{ok:1};}
