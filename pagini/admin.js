@@ -46,38 +46,52 @@ async function pc(el){
     try{await save('ProduseClient',r);PC.push(r);cp.clear();pr=null;draw();}catch(e){$('e').textContent=e.message;}};}
 
 const setOf=s=>String(s??'').split(',').map(x=>x.trim()).filter(Boolean);
-const PAG=[['intrare','Intrare (scanare producție)'],['comenzi','Comenzi'],['facturi','Facturi'],['stoc','Stoc']];
-const PROD=[['plan','Plan'],['necesar','Necesar materii'],['semiprocesate','Semiprocesate'],['materii','Materii prime'],['retete','Rețete']];
-const TRN=[['zilnic','Tranșare (introducere pe zi)'],['preturi','Prețuri tranșare'],['luna','Tabel lunar tranșare'],['raport','Rapoarte tranșare']];
-const IES=[['scanare','Scanare ieșire'],['curse','Curse șoferi']],LOC=[['harta','Hartă & locații'],['lista','Listă locații']];
-const GR=[['iesire','Ieșire',IES],['productie','Producție',PROD],['transari','Tranșare',TRN],['locatii','Locații',LOC]];
-const SCR=[['Comenzi','Comenzi: adaugă / modifică / șterge linii',['Comenzi']],['Scanari','Înregistrare scanări Intrare / Ieșire',['Scanari']],['Plan','Plan de producție (Necesar)',['Plan']],['Retete','Rețete produse',['Retete']],['Semi','Semiprocesate (rețete + prețuri)',['ReteteSemi','MateriiPrime']],['MP','Materii prime (preț, categorie)',['MateriiPrime']],['Liv','Curse: marcare «Livrat» și ordinea clienților',['Livrari','OrdineCurse']],['Loc','Locații: modificare (oraș, detalii, poză, coordonate)',['LOCATION']],['Tr','Tranșare: introducere date zilnice',['Transari']],['TrS','Tranșare: setări (categorii, tăieturi, prețuri)',['TransariCategorii','TransariTaieturi','TransariPreturi']],['PC','Produse client',['ProduseClient']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['Soferi','Șoferi',['Soferi']],['Dim','Dimensiuni döner / burger',['DimensiuniDoner','DimensiuniBurger']]];
-const sumar=r=>{const p=setOf(r.pagini),s=setOf(r.scriere);return(p.includes('*')?'toate paginile':p.length+' pagini')+' · '+(s.includes('*')?'modifică tot':s.length+' tabele modificabile');};
+// Arborele de acces: [cheie, titlu, [subpagini: [id, titlu, tabele modificabile]]] sau tabele modificabile pentru secțiunile simple
+const TREE=[
+ {k:'iesire',t:'Ieșire',ch:[['scanare','Scanare ieșire',['Scanari','Comenzi']],['curse','Curse șoferi',['Livrari','OrdineCurse']]]},
+ {k:'intrare',t:'Intrare',w:['Scanari']},
+ {k:'comenzi',t:'Comenzi',w:['Comenzi']},
+ {k:'facturi',t:'Facturi',w:[]},
+ {k:'productie',t:'Producție',ch:[['plan','Plan',['Plan','Setari']],['necesar','Necesar materii',[]],['semiprocesate','Semiprocesate',['ReteteSemi','MateriiPrime']],['materii','Materii prime',['MateriiPrime']],['retete','Rețete',['Retete']]]},
+ {k:'transari',t:'Tranșare',ch:[['zilnic','Tranșare (pe zi)',['Transari']],['preturi','Prețuri',['TransariPreturi']],['luna','Tabel lunar + setări',['Transari','TransariCategorii','TransariTaieturi','TransariPreturi']],['raport','Rapoarte',[]]]},
+ {k:'locatii',t:'Locații',ch:[['harta','Hartă & locații',['LOCATION']],['lista','Listă locații',[]]]},
+ {k:'stoc',t:'Stoc',w:[]},
+ {k:'admin',t:'Admin (semi-admin)',ch:[['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['ProduseClient','Produse client',['ProduseClient']],['Soferi','Șoferi',['Soferi']],['DimensiuniDoner','Dimensiuni döner',['DimensiuniDoner']],['DimensiuniBurger','Dimensiuni burger',['DimensiuniBurger']]]}
+];
+const sumar=r=>{const p=setOf(r.pagini),s=setOf(r.scriere).filter(x=>!x.startsWith('m:'));return(p.includes('*')?'toate paginile':p.length+' secțiuni')+' · '+(s.includes('*')?'modifică tot':s.length+' tabele modificabile')+(p.some(x=>x==='admin'||x.startsWith('admin.'))?' · semi-admin':'');};
 async function ut(el,me){
   let U;try{U=(await list('Utilizatori')).rows;}catch(e){el.innerHTML='<h2>Utilizatori</h2><p class="err"></p>';el.querySelector('.err').textContent=e.message;return;}
-  el.innerHTML='<h2>Utilizatori</h2><div class="glass pnl"><div class="bar"><label class="gr">Căutare<input id="f" placeholder="nume utilizator…"></label><button class="btn p" id="nw">+ Utilizator nou</button><span class="mut" id="n"></span></div><div id="np" class="mt" hidden></div><div class="sc mt"><table class="tb" id="t"></table></div><p class="mut">Apăsați pe un utilizator pentru a-i seta accesul prin bife.</p></div><div id="ed" class="mt"></div>';
+  el.innerHTML='<h2>Utilizatori</h2><div class="glass pnl"><div class="bar"><label class="gr">Căutare<input id="f" placeholder="nume utilizator…"></label><button class="btn p" id="nw">+ Utilizator nou</button><span class="mut" id="n"></span></div><div id="np" class="mt" hidden></div><div class="sc mt"><table class="tb" id="t"></table></div><p class="mut">Apăsați pe un utilizator pentru a-i seta accesul.</p></div><div id="ed" class="mt"></div>';
   const $=i=>el.querySelector('#'+i);
   function draw(){const L=gaseste(U,$('f').value,r=>r.utilizator),t=$('t');$('n').textContent=L.length+' utilizatori';t.innerHTML='<thead><tr><th>Utilizator</th><th>Rol</th><th>Acces</th></tr></thead><tbody></tbody>';
     L.forEach(r=>{const tr=document.createElement('tr');tr.className='clk';tr.innerHTML='<td></td><td></td><td></td>';tr.children[0].textContent=r.utilizator;tr.children[1].textContent=r.rol;tr.children[2].textContent=r.rol==='admin'?'Acces total':sumar(r);tr.onclick=()=>edit(r);t.tBodies[0].append(tr);});}
-  const box=(txt,on,fn,cls)=>{const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=!!on;c.onchange=()=>fn(c.checked,c);if(cls)l.className=cls;l.append(c);const s=document.createElement('span');s.textContent=txt;l.append(s);return l;};
-  function edit(r){const ad=r.rol==='admin',P0=new Set(setOf(r.pagini)),S0=new Set(setOf(r.scriere)),aP=P0.has('*'),aS=S0.has('*');
-    const pg={},gs={},sc={};PAG.forEach(([k])=>pg[k]=aP||P0.has(k));
-    GR.forEach(([g,,L])=>L.forEach(([k])=>gs[g+'.'+k]=aP||P0.has(g)||P0.has(g+'.'+k)||(g==='productie'&&k==='plan'&&P0.has('plan'))));
-    SCR.forEach(([k,,m])=>sc[k]=aS||m.every(x=>S0.has(x)));
-    const e=$('ed');e.innerHTML='<div class="glass pnl"><div class="hd"><b id="en"></b><span class="mut" id="sv"></span><button class="btn s" id="cl">Închide</button></div><div class="bar"><label>Parolă<input id="pw" style="width:170px"></label><label>Rol<select id="rl"><option>user</option><option>admin</option></select></label><button class="btn d s" id="dl">Șterge utilizatorul</button></div><p class="mut" id="nt"></p><h3 style="margin:14px 0 8px">Pagini vizibile</h3><div class="perm" id="pp"></div><h3 style="margin:14px 0 8px">Poate modifica</h3><div class="perm" id="ps"></div></div>';
+  function edit(r){const ad=r.rol==='admin',P0=new Set(setOf(r.pagini)),S0=new Set(setOf(r.scriere)),aP=P0.has('*'),aS=S0.has('*'),tokM=[...S0].some(x=>x.startsWith('m:'));
+    const leaves=[];TREE.forEach(n=>{if(n.ch)n.ch.forEach(([s,t,w])=>leaves.push({id:n.k+'.'+s,g:n.k,s,t,w}));else leaves.push({id:n.k,g:n.k,s:null,t:n.t,w:n.w||[]});});
+    const V={},M={};leaves.forEach(l=>{V[l.id]=aP||P0.has(l.g)||(l.s?P0.has(l.id):false)||(l.id==='productie.plan'&&P0.has('plan'));M[l.id]=l.w.length?(aS||(tokM?S0.has('m:'+l.id):l.w.every(x=>S0.has(x)))):false;});
+    const e=$('ed');e.innerHTML='<div class="glass pnl"><div class="hd"><b id="en"></b><span class="mut" id="sv"></span><button class="btn s" id="cl">Închide</button></div><div class="bar"><label>Parolă<input id="pw" style="width:170px"></label><label>Rol<select id="rl"><option>user</option><option>admin</option></select></label><button class="btn d s" id="dl">Șterge utilizatorul</button></div><p class="mut" id="nt"></p><div class="bar"><button class="btn s" id="all">Bifează tot</button><button class="btn s" id="none">Debifează tot</button></div><div class="sc mt" id="tw" style="max-height:none"></div></div>';
     const q=i=>e.querySelector('#'+i);q('en').textContent=r.utilizator;q('pw').value=r.parola??'';q('rl').value=r.rol||'user';
-    q('nt').textContent=ad?'Administratorii au acces la tot; bifele nu se aplică.':'Pagina „Acasă” este vizibilă pentru toți. Bifați ce poate vedea și ce poate modifica acest utilizator.';
+    q('nt').textContent=ad?'Administratorii au acces la tot; bifele nu se aplică.':'„Acasă” este vizibilă pentru toți. Apăsați + pentru a deschide o secțiune. „Vede” = poate deschide pagina; „Modifică” = poate scrie în tabelele ei. Secțiunea „Admin” permite un semi-admin: bifați doar subpaginile dorite (Utilizatori rămâne doar pentru administrator).';
     const flash=()=>{q('sv').textContent='Salvat ✓';setTimeout(()=>{if(q('sv'))q('sv').textContent='';},1200);};
-    const store=async()=>{const pa=PAG.filter(([k])=>pg[k]).map(([k])=>k);
-      GR.forEach(([g,,L])=>{const on=L.filter(([k])=>gs[g+'.'+k]);if(on.length===L.length)pa.push(g);else on.forEach(([k])=>pa.push(g+'.'+k));});
-      const sh=new Set();SCR.forEach(([k,,m])=>{if(sc[k])m.forEach(x=>sh.add(x));});r.pagini=pa.join(',');r.scriere=[...sh].join(',');
+    const store=async()=>{const pa=[];TREE.forEach(n=>{if(n.ch){const on=n.ch.filter(([s])=>V[n.k+'.'+s]);if(on.length===n.ch.length)pa.push(n.k);else on.forEach(([s])=>pa.push(n.k+'.'+s));}else if(V[n.k])pa.push(n.k);});
+      const sh=new Set(),tk=[];leaves.forEach(l=>{if(M[l.id]){l.w.forEach(x=>sh.add(x));tk.push('m:'+l.id);}});r.pagini=pa.join(',');r.scriere=[...sh,...tk].join(',');
       try{await save('Utilizatori',r);flash();draw();}catch(x){alert(x.message);}};
-    const pp=q('pp');PAG.forEach(([k,l])=>pp.append(box(l,pg[k],v=>{pg[k]=v;store();})));
-    GR.forEach(([g,t,L])=>{const kids=[],ind=()=>{par.firstChild.checked=L.every(([x])=>gs[g+'.'+x]);par.firstChild.indeterminate=!par.firstChild.checked&&L.some(([x])=>gs[g+'.'+x]);};
-      const par=box(t+' (toate)',L.every(([k])=>gs[g+'.'+k]),v=>{L.forEach(([k])=>gs[g+'.'+k]=v);kids.forEach(c=>c.firstChild.checked=v);store();});pp.append(par);
-      L.forEach(([k,l])=>{const b=box(l,gs[g+'.'+k],v=>{gs[g+'.'+k]=v;ind();store();},'sub');kids.push(b);pp.append(b);});ind();});
-    const ps=q('ps');SCR.forEach(([k,l])=>ps.append(box(l,sc[k],v=>{sc[k]=v;store();})));
-    if(ad)e.querySelectorAll('.perm input').forEach(i=>i.disabled=true);
+    const tb=document.createElement('table');tb.className='tb tree';tb.innerHTML='<thead><tr><th>Secțiune</th><th class="c">Vede</th><th class="c">Modifică</th></tr></thead><tbody></tbody>';const body=tb.tBodies[0];
+    const mk=(on,dis)=>{const td=document.createElement('td');td.className='c';let c=null;if(dis!==null){c=document.createElement('input');c.type='checkbox';c.checked=!!on;c.disabled=!!dis||ad;td.append(c);}return{td,c};};
+    const ac=document.createElement('tr');ac.innerHTML='<td>Acasă</td><td class="c"><input type="checkbox" checked disabled></td><td class="c"></td>';body.append(ac);
+    TREE.forEach(n=>{
+      if(!n.ch){const l=leaves.find(x=>x.id===n.k),tr=document.createElement('tr'),nm=document.createElement('td');nm.textContent=n.t;const a=mk(V[l.id],false),b=mk(M[l.id],l.w.length?false:null);tr.append(nm,a.td,b.td);body.append(tr);
+        a.c.onchange=()=>{V[l.id]=a.c.checked;store();};if(b.c)b.c.onchange=()=>{M[l.id]=b.c.checked;store();};return;}
+      const par=document.createElement('tr');par.className='par';const nm=document.createElement('td'),tg=document.createElement('button');tg.className='x tg';tg.type='button';tg.textContent='+';nm.append(tg,' '+n.t);
+      const pv=mk(false,false),hasW=n.ch.some(c=>c[2].length),pm=mk(false,hasW?false:null);par.append(nm,pv.td,pm.td);body.append(par);
+      const kids=[],rows=[];n.ch.forEach(([s,t,w])=>{const id=n.k+'.'+s,tr=document.createElement('tr');tr.className='sub';tr.hidden=true;const c0=document.createElement('td');c0.textContent=t;const a=mk(V[id],false),b=mk(M[id],w.length?false:null);tr.append(c0,a.td,b.td);body.append(tr);rows.push(tr);kids.push({id,a:a.c,b:b.c,w});});
+      const sync=()=>{const vs=kids.map(k=>V[k.id]);pv.c.checked=vs.every(Boolean);pv.c.indeterminate=!pv.c.checked&&vs.some(Boolean);if(pm.c){const ms=kids.filter(k=>k.w.length).map(k=>M[k.id]);pm.c.checked=ms.every(Boolean);pm.c.indeterminate=!pm.c.checked&&ms.some(Boolean);}};
+      tg.onclick=()=>{const open=tg.textContent==='+';tg.textContent=open?'−':'+';rows.forEach(t=>t.hidden=!open);};
+      kids.forEach(k=>{k.a.onchange=()=>{V[k.id]=k.a.checked;sync();store();};if(k.b)k.b.onchange=()=>{M[k.id]=k.b.checked;sync();store();};});
+      pv.c.onchange=()=>{kids.forEach(k=>{V[k.id]=pv.c.checked;k.a.checked=pv.c.checked;});sync();store();};
+      if(pm.c)pm.c.onchange=()=>{kids.forEach(k=>{if(k.w.length){M[k.id]=pm.c.checked;k.b.checked=pm.c.checked;}});sync();store();};sync();});
+    q('tw').append(tb);
+    const setAll=async v=>{leaves.forEach(l=>{V[l.id]=v;M[l.id]=v&&l.w.length>0;});await store();edit(r);};q('all').onclick=()=>setAll(true);q('none').onclick=()=>setAll(false);
+    if(ad)e.querySelectorAll('input[type=checkbox]').forEach(i=>i.disabled=true);
     q('pw').onchange=async()=>{r.parola=q('pw').value;try{await save('Utilizatori',r);flash();}catch(x){alert(x.message);}};
     q('rl').onchange=async()=>{r.rol=q('rl').value;try{await save('Utilizatori',r);draw();edit(r);}catch(x){alert(x.message);}};
     q('cl').onclick=()=>{e.innerHTML='';};

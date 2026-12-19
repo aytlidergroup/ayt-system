@@ -34,7 +34,7 @@ export async function render(el,u){
     ds.forEach(d=>{const all=ofDay(d),names=gaseste([...new Set(all.map(o=>o.client))],q,x=>x+' '+d);if(!names.length)return;any=true;
       const ie=names.filter(n=>done(n,d)).length,p=document.createElement('div');p.className='glass pnl mt';p.dataset.mid='d:'+d;
       p.innerHTML='<div class="hd"><b></b><span class="mut"></span></div><div class="sc"><table class="tb"></table></div>';p.querySelector('b').textContent='Șofer: '+(d||'(fără șofer)');p.querySelector('.mut').textContent=ie+' / '+names.length+' ieșiți';
-      const t=p.querySelector('table');t.innerHTML='<thead><tr><th>Client</th><th class="r">Linii</th><th>Stare</th></tr></thead><tbody></tbody>';
+      const t=p.querySelector('table');t.innerHTML='<thead><tr><th>Client</th><th class="r" data-s>Linii</th><th>Stare</th></tr></thead><tbody></tbody>';
       names.forEach(n=>{const tr=document.createElement('tr');tr.className='clk';tr.innerHTML='<td></td><td class="r"></td><td></td>';const c=tr.children;c[0].textContent=n;c[1].textContent=new Set(all.filter(o=>o.client===n).map(o=>o.produs+'|'+o.unitate)).size;
         c[2].innerHTML=done(n,d)?'<span class="tag ok">Ieșit</span>':'<span class="tag">În așteptare</span>';tr.onclick=()=>pick(n,d);t.tBodies[0].append(tr);});w.append(p);});
     if(!any)w.innerHTML='<div class="glass pnl mt"><span class="mut">Nu există comenzi la data aleasă.</span></div>';else mutabil([w],{key:'iesire-sofer'});}

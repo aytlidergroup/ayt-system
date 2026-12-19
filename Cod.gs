@@ -1,5 +1,5 @@
 // Google Sheet > Extensions > Apps Script. Rulați setup() o dată (după fiecare actualizare), apoi Deploy > Manage deployments > New version
-const SCHEMA={Produse:['cod','denumire','tip','kg_unitate'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator','sofer','linie'],DimensiuniBurger:['gramaj'],Livrari:['id','data','sofer','client','status','ora','utilizator'],OrdineCurse:['id','sofer','client','ordine'],Chat:['id','data','ora','sender','text'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
+const SCHEMA={Produse:['cod','denumire','tip','kg_unitate','ordine'],Setari:['cheie','valoare'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator','sofer','linie'],DimensiuniBurger:['gramaj'],Livrari:['id','data','sofer','client','status','ora','utilizator'],OrdineCurse:['id','sofer','client','ordine'],Chat:['id','data','ora','sender','text'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
 function setup(){const ss=SpreadsheetApp.getActive();
  for(const k in SCHEMA){const s=ss.getSheetByName(k)||ss.insertSheet(k);if(s.getLastRow()===0)s.appendRow(SCHEMA[k]);}
  migr_(ss);
@@ -7,6 +7,7 @@ function setup(){const ss=SpreadsheetApp.getActive();
  const d=ss.getSheetByName('DimensiuniDoner');
  if(d.getLastRow()<2)[[5,3,7.5],[10,7.51,12.5],[15,12.51,17.5],[20,17.51,22.5],[25,22.51,27.5],[30,27.51,35],[40,35.01,45],[50,45.01,55],[60,55.01,70],[80,70.01,90],[100,90.01,200]].forEach(r=>d.appendRow(r));
  if(!ss.getSheetByName('LOCATION')){const l=ss.insertSheet('LOCATION');l.appendRow(['Number','Name','Address','MapAddress','Longitude','Latitude','Region','City','Detali','Photo']);}
+ const se=ss.getSheetByName('Setari');if(se.getLastRow()<2)se.getRange(2,1,2,2).setValues([['plan_min',2.5],['plan_max',3.5]]);
  const db=ss.getSheetByName('DimensiuniBurger');if(db.getLastRow()<2)db.getRange(2,1,6,1).setValues([[80],[100],[130],[150],[180],[200]]);
  const tc=ss.getSheetByName('TransariCategorii');
  if(tc.getLastRow()<2){const D=['Manzat','Vita Superioara','Vita adulta','Oaie'];tc.getRange(2,1,D.length,3).setValues(D.map((n,i)=>[i+1,n,i+1]));
@@ -17,6 +18,7 @@ function migr_(ss){
  const hd=n=>{const s=ss.getSheetByName(n);return[s,s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0]];};
  let[c,h]=hd('Clienti');const i=h.indexOf('sofer');
  if(i>=0&&h.indexOf('activ')<0){c.getRange(1,i+1).setValue('activ');if(c.getLastRow()>1)c.getRange(2,i+1,c.getLastRow()-1,1).setValue('Activ');}
+ {const[ps,ph]=hd('Produse');if(ph.indexOf('ordine')<0&&(!ph[4]||!SCHEMA.Produse.includes(ph[4])))ps.getRange(1,5).setValue('ordine');}   // coloana E = ordinea produselor
  const r=ss.getSheetByName('Retete');if(r.getRange(1,1).getValue()==='produs'){r.clear();r.appendRow(SCHEMA.Retete);}
  for(const k in SCHEMA){const[s,hh]=hd(k);SCHEMA[k].forEach(col=>{if(hh.indexOf(col)<0){s.getRange(1,s.getLastColumn()+1).setValue(col);hh.push(col);}});}
  const[c2,h2]=hd('Clienti'),ai=h2.indexOf('activ');if(c2.getLastRow()>1){const v=c2.getRange(2,ai+1,c2.getLastRow()-1,1).getValues();c2.getRange(2,ai+1,v.length,1).setValues(v.map(x=>[x[0]===''?'Activ':x[0]]));}}

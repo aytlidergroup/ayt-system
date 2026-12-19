@@ -105,3 +105,9 @@ body.mo #sb{transform:none}
 @media(min-width:900px){.chat-fab{left:268px}.chat-panel{left:260px}}
 
 .tb input.auto::placeholder{font-style:italic;color:var(--a)}
+
+.tb tr.gsep td{border-top:3px solid var(--t)}
+.tb td.low{background:rgba(255,59,48,.28);color:var(--err);font-weight:700}.tb td.hi{background:rgba(52,199,89,.28);font-weight:700}
+.tb tfoot td{position:sticky;bottom:0;z-index:1;background:var(--gp);font-weight:700;border-top:2px solid var(--t)}
+.tree td.c,.tree th.c{text-align:center;width:90px}.tree tr.sub td:first-child{padding-left:38px}.tree tr.par td{background:var(--row);font-weight:600}.tree .tg{width:28px;font-weight:800}
+.tree input[type=checkbox]{width:20px;height:20px;padding:0}.tree tr.sub[hidden]{display:none}

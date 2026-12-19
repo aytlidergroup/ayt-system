@@ -33,4 +33,5 @@ export function exportTable(t,name){const val=c=>{const i=c.querySelector('input
   const push=(r,head)=>{const o=[];[...r.cells].forEach(c=>{const v=val(c);o.push(head?String(v).trim():nr(v));for(let k=1;k<(c.colSpan||1);k++)o.push('');});rows.push(o);};
   if(t.tHead)[...t.tHead.rows].forEach(r=>push(r,true));
   [...t.tBodies].forEach(b=>[...b.rows].filter(r=>!r.hidden&&r.offsetParent!==null).forEach(r=>push(r,false)));
+  if(t.tFoot)[...t.tFoot.rows].forEach(r=>push(r,false));
   exportRows(rows,name);}

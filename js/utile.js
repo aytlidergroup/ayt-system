@@ -10,3 +10,5 @@ export function parseUnit(u){u=String(u||'');if(u.startsWith('doner '))return{k:
   if(u.startsWith('burger ')){const a=u.split(' ');return{k:'burger',g:a[1],m:a[2]||'kg'};}return{k:u==='kg'?'kg':'cutii'};}
 export const kgBurger=o=>{const x=parseUnit(o.unitate),q=+o.cantitate||0;return x.m==='buc'?q*(+x.g)/1000:q;};
 export const unitFor=(p,sz,gr,mode)=>{const t=String(p.tip);return t==='doner'?'doner '+sz:t==='burger'?'burger '+gr+' '+(mode||'buc'):t==='kg'?'kg':'cutii';};
+// ordinea produselor: coloana „ordine” (E) din Produse, apoi codul
+export const ordP=(a,b)=>(+a.ordine||1e9)-(+b.ordine||1e9)||(+a.cod)-(+b.cod);

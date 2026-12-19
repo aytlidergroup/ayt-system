@@ -4,7 +4,7 @@
 <script type="module">
 const app=document.getElementById('app'),$=i=>document.getElementById(i);
 let api;try{api=await import('./js/api.js');}catch(e){app.innerHTML='<div class="box glass"><h2>Eroare de încărcare</h2><p>Fișierul js/api.js (sau js/config.js) nu a putut fi încărcat. Verificați că folderele js, css și pagini sunt încărcate exact ca în arhivă.</p><p class="err"></p></div>';app.querySelector('.err').textContent=e.message;throw e;}
-let mut=null,exp=null;try{mut=await import('./js/mutare.js');}catch(e){}try{exp=await import('./js/excel.js');}catch(e){}
+let mut=null,exp=null,tot=null;try{tot=await import('./js/total.js');}catch(e){}try{mut=await import('./js/mutare.js');}catch(e){}try{exp=await import('./js/excel.js');}catch(e){}
 const{login,me,logout}=api;
 const N={acasa:['🏠','Acasă'],iesire:['🚚','Ieșire'],intrare:['📦','Intrare'],comenzi:['📝','Comenzi'],facturi:['🧾','Facturi'],productie:['🏭','Producție'],transari:['🥩','Tranșare'],locatii:['📍','Locații'],stoc:['📊','Stoc'],admin:['⚙️','Admin']};
 // Submeniuri: pentru o secțiune nouă adăugați aici elementele ([id fișier, etichetă])
@@ -24,8 +24,9 @@ function loginView(){app.innerHTML='<div class="box glass"><h2>Autentificare</h2
 function start(){const u=me();if(!u||u.pagini===undefined){api.clear();return loginView();}
   const all=u.rol==='admin'||u.pagini==='*',has=k=>u.pagini.split(',').map(x=>x.trim()).includes(k);
   const subOk=(k,s)=>all||has(k)||has(k+'.'+s)||(k==='productie'&&s==='plan'&&has('plan'));
-  SB={};Object.keys(SUBS).forEach(k=>{SB[k]=k==='admin'?SUBS[k]:SUBS[k].filter(s=>subOk(k,s[0]));});
-  ok=Object.keys(N).filter(k=>k==='acasa'||(k==='admin'?u.rol==='admin':SB[k]?SB[k].length>0:all||has(k)));
+  // Admin: administratorul vede tot; un „semi-admin” vede doar subpaginile bifate (Utilizatori rămâne doar pentru administrator)
+  SB={};Object.keys(SUBS).forEach(k=>{SB[k]=k==='admin'?(u.rol==='admin'?SUBS[k]:SUBS[k].filter(s=>s[0]!=='Utilizatori'&&(u.pagini==='*'||has('admin')||has('admin.'+s[0])))):SUBS[k].filter(s=>subOk(k,s[0]));});
+  ok=Object.keys(N).filter(k=>k==='acasa'||(SB[k]?SB[k].length>0:all||has(k)));
   const items=ok.map(k=>'<button class="mi" data-k="'+k+'"><span>'+N[k][0]+'</span><b>'+N[k][1]+'</b></button>'+(SB[k]?'<div class="sub" data-p="'+k+'" hidden>'+SB[k].map(s=>'<button class="mi" data-p="'+k+'" data-s="'+s[0]+'">'+s[1]+'</button>').join('')+'</div>':'')).join('');
   app.innerHTML='<div id="bd"></div><aside id="sb" class="glass"><img class="lg" src="logo.png" alt="" onerror="this.remove()"><div class="usr"><b id="un"></b><small id="ur"></small></div>'+items+'<button class="mi out" id="out"><span>↩︎</span><b>Ieși</b></button></aside><div id="ct"><header id="tp" class="glass"><button class="btn s" id="mn">☰</button><b id="tt"></b></header><main id="v"></main></div>';
   const close=()=>document.body.classList.remove('mo');
@@ -45,7 +46,7 @@ async function route(){const[k0,s0]=location.hash.slice(1).split('/'),k=ok.inclu
   if(!ex){v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Această secțiune nu este încă disponibilă.';return;}
   try{const m=await import('./pagini/'+k+'.js');if(my!==req)return;v.textContent='';await m.render(v,me(),s);if(my!==req)return;
     // orice bloc (tabel / panou) din pagină poate fi mutat cu mânerul ⠿; se reaplică automat când pagina își schimbă conținutul
-    const ap=()=>{if(my!==req||window._mutDrag)return;ob.disconnect();try{if(mut)mut.mutabil([v],{key:k+'/'+s});}catch(e){}try{xl(v);}catch(e){}ob.observe(v,{childList:true,subtree:true});};
+    const ap=()=>{if(my!==req||window._mutDrag)return;ob.disconnect();try{if(mut)mut.mutabil([v],{key:k+'/'+s});}catch(e){}try{if(tot)tot.totaluri(v);}catch(e){}try{xl(v);}catch(e){}ob.observe(v,{childList:true,subtree:true});};
     ob=new MutationObserver(()=>{clearTimeout(ob._t);ob._t=setTimeout(ap,80);});ap();}
   catch(x){if(my!==req)return;v.innerHTML='<p class="err"></p>';v.firstChild.textContent='Eroare la încărcarea paginii „'+k+'”: '+x.message+' — verificați că toate fișierele din js/ și pagini/ sunt încărcate (inclusiv js/cautare.js).';}}
 (async()=>{if(!me())return loginView();try{await api.refresh();start();}catch(e){if(/Autentificare/.test(e.message)){api.clear();loginView();}else start();}})();

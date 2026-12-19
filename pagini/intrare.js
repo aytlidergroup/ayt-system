@@ -9,7 +9,7 @@ export async function render(el,u){
   try{lot=JSON.parse(localStorage.getItem(K)||'[]');}catch(e){}
   const store=()=>{try{localStorage.setItem(K,JSON.stringify(lot));}catch(e){}};
   const msg=(t,ok)=>{const m=$('m');m.className='msg mt '+(ok?'ok':'bad');m.textContent=t;beep(ok);};
-  function draw(){const t=$('t');t.innerHTML='<thead><tr><th class="n">#</th><th>Cod</th><th>Produs</th><th>Dim.</th><th class="r">Kg</th><th class="n"></th></tr></thead><tbody></tbody>';
+  function draw(){const t=$('t');t.innerHTML='<thead><tr><th class="n">#</th><th>Cod</th><th>Produs</th><th>Dim.</th><th class="r" data-s>Kg</th><th class="n"></th></tr></thead><tbody></tbody>';
     $('ct').textContent=lot.length+' cutii · '+(+lot.reduce((a,x)=>a+x.kg,0).toFixed(2))+' kg';
     if(!lot.length)t.tBodies[0].innerHTML='<tr><td colspan="6" class="mut">Scanați cutiile. Lista rămâne până apăsați „Înregistrează”.</td></tr>';
     for(let i=lot.length-1;i>=0;i--){const x=lot[i],tr=document.createElement('tr');tr.innerHTML='<td class="n"></td><td></td><td></td><td></td><td class="r"></td><td class="n"><button class="x" title="Șterge">✕</button></td>';const c=tr.children;
