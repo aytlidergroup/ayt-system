@@ -50,6 +50,7 @@ const setOf=s=>String(s??'').split(',').map(x=>x.trim()).filter(Boolean);
 const TREE=[
  {k:'iesire',t:'Ieșire',ch:[['scanare','Scanare ieșire',['Scanari','Comenzi']],['curse','Curse șoferi',['Livrari','OrdineCurse']]]},
  {k:'intrare',t:'Intrare',w:['Scanari']},
+ {k:'receptie',t:'Materii prime intrate',ch:[['scan','Scanare factură',['FacturiIntrate','FacturiLinii']],['facturi','Facturi furnizori',['FacturiIntrate','FacturiLinii']]]},
  {k:'comenzi',t:'Comenzi',w:['Comenzi']},
  {k:'facturi',t:'Facturi',w:[]},
  {k:'productie',t:'Producție',ch:[['plan','Plan',['Plan','Setari']],['necesar','Necesar materii',[]],['semiprocesate','Semiprocesate',['ReteteSemi','MateriiPrime']],['materii','Materii prime',['MateriiPrime']],['retete','Rețete',['Retete']]]},
