@@ -53,7 +53,7 @@ const TREE=[
  {k:'receptie',t:'Materii prime intrate',ch:[['scan','Scanare factură',['FacturiIntrate','FacturiLinii']],['facturi','Facturi furnizori',['FacturiIntrate','FacturiLinii']]]},
  {k:'comenzi',t:'Comenzi',w:['Comenzi']},
  {k:'facturi',t:'Facturi',w:[]},
- {k:'productie',t:'Producție',ch:[['plan','Plan',['Plan','Setari']],['necesar','Necesar materii',[]],['semiprocesate','Semiprocesate',['ReteteSemi','MateriiPrime']],['materii','Materii prime',['MateriiPrime']],['retete','Rețete',['Retete']]]},
+ {k:'productie',t:'Producție',ch:[['plan','Plan',['Plan','Setari']],['comenzi','Comenzi materii prime',['ComenziFurnizori','Furnizori']],['necesar','Necesar materii',[]],['semiprocesate','Semiprocesate',['ReteteSemi','MateriiPrime']],['materii','Materii prime',['MateriiPrime']],['retete','Rețete',['Retete']]]},
  {k:'transari',t:'Tranșare',ch:[['zilnic','Tranșare (pe zi)',['Transari']],['preturi','Prețuri',['TransariPreturi']],['luna','Tabel lunar + setări',['Transari','TransariCategorii','TransariTaieturi','TransariPreturi']],['raport','Rapoarte',[]]]},
  {k:'locatii',t:'Locații',ch:[['harta','Hartă & locații',['LOCATION']],['lista','Listă locații',[]]]},
  {k:'stoc',t:'Stoc',w:[]},
