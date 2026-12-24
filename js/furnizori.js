@@ -15,3 +15,17 @@ export function primit({F,nume,H,L,a,b}){const hs=H.filter(h=>{const d=nd(h.data
   return{hs,ls,kg:ls.filter(l=>esteKg(l.um)).reduce((s,l)=>s+(+l.cant||0),0),alte:ls.filter(l=>!esteKg(l.um)).length};}
 // kg primite pentru un produs (potrivire după nume) din liniile ls
 export function kgProdus(ls,produs){const p=normName(produs);if(!p)return null;const m=ls.filter(l=>{const n=normName(l.produs);return n&&(n.includes(p)||(n.length>=4&&p.includes(n)));});return m.length?m.filter(l=>esteKg(l.um)).reduce((s,l)=>s+(+l.cant||0),0):null;}
+// ===== unități: kg sau buc (comandă în bucăți, factura poate fi în kg → conversie cu kg/buc) =====
+export const esteBuc=um=>/^\s*(buc|bucata|bucati|pcs|pc|piece|pieces|cut|cutie|cutii|set|pac|pachet|pachete)\b/i.test(String(um||''));
+const lin=(ls,produs)=>{const p=normName(produs);return p?ls.filter(l=>{const n=normName(l.produs);return n&&(n.includes(p)||(n.length>=4&&p.includes(n)));}):[];};
+export function primitLinie(ls,produs,um,kgBuc){const m=lin(ls,produs);if(!m.length)return{v:null,nota:'',lines:[]};
+  const kg=m.filter(l=>esteKg(l.um)).reduce((s,l)=>s+(+l.cant||0),0),buc=m.filter(l=>esteBuc(l.um)).reduce((s,l)=>s+(+l.cant||0),0),alt=m.filter(l=>!esteKg(l.um)&&!esteBuc(l.um)).length;let v,nota='';
+  if(um==='buc'){const kb=+kgBuc||0;v=buc+(kb>0?kg/kb:0);if(kg&&!kb)nota=+kg.toFixed(2)+' kg pe factură (completați kg/buc pentru conversie)';}
+  else{v=kg;if(buc)nota=+buc.toFixed(2)+' buc pe factură';}
+  if(alt)nota+=(nota?'; ':'')+alt+' linii în altă unitate';return{v,nota,lines:m};}
+const tz=r=>ZILE.reduce((s,z)=>s+(+r[z]||0),0);
+// rezumat pentru un furnizor într-o săptămână: pe produse + totaluri pe unitate
+export function sinteza({F,nume,H,L,a,b,rows}){const pr=primit({F,nume,H,L,a,b}),out=rows.map(r=>{const ord=tz(r),um=r.um==='buc'?'buc':'kg',x=primitLinie(pr.ls,r.produs,um,r.kg_buc),v=x.v==null?0:x.v;return{r,ord,um,v,potrivit:x.v!=null,nota:x.nota,ram:Math.max(0,ord-v),lines:x.lines};});
+  const used=new Set();out.forEach(o=>o.lines.forEach(l=>used.add(l)));const sum=(f,um)=>+out.filter(o=>o.um===um).reduce((s,o)=>s+f(o),0).toFixed(2);
+  return{...pr,produse:out,nepot:pr.ls.filter(l=>!used.has(l)),ordKg:sum(o=>o.ord,'kg'),ordBuc:sum(o=>o.ord,'buc'),primKg:sum(o=>o.v,'kg'),primBuc:sum(o=>o.v,'buc'),ramKg:sum(o=>o.ram,'kg'),ramBuc:sum(o=>o.ram,'buc')};}
+export const txtUm=(kg,buc)=>[kg?kg+' kg':'',buc?buc+' buc':''].filter(Boolean).join(' + ')||'0';
