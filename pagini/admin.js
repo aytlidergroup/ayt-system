@@ -1,9 +1,9 @@
 import{list,save,del,call}from'../js/api.js';
 import{combo,nrm,gaseste}from'../js/cautare.js';
 import{eticheta}from'../js/utile.js';
-const T={Produse:'Produse',Clienti:'Clienți',ProduseClient:'Produse client',Soferi:'Șoferi',DimensiuniDoner:'Dimensiuni döner',DimensiuniBurger:'Dimensiuni burger',Utilizatori:'Utilizatori'};
-const L={cod:'Cod',denumire:'Denumire',tip:'Tip',kg_unitate:'Kg',id:'ID',activ:'Activ',nume:'Nume',dimensiune:'Dim. (kg)',gramaj:'Gramaj (g)',min:'Min kg',max:'Max kg',pret_kg:'Preț / kg (lei)',utilizator:'Utilizator',parola:'Parolă',rol:'Rol',pagini:'Pagini',scriere:'Scriere'};
-const H={pagini:'iesire,facturi sau *',scriere:'Scanari,Comenzi,Plan'},SEL={tip:['cutie','kg','doner','burger'],rol:['admin','user'],activ:['Activ','Inactiv']};
+const T={Furnizori:'Furnizori',TipuriAnimale:'Tipuri animale',ProduseCarcasa:'Produse carcasă',Produse:'Produse',Clienti:'Clienți',ProduseClient:'Produse client',Soferi:'Șoferi',DimensiuniDoner:'Dimensiuni döner',DimensiuniBurger:'Dimensiuni burger',Utilizatori:'Utilizatori'};
+const L={cod:'Cod',denumire:'Denumire',tip:'Tip',kg_unitate:'Kg',id:'ID',activ:'Activ',nume:'Nume',dimensiune:'Dim. (kg)',gramaj:'Gramaj (g)',min:'Min kg',max:'Max kg',pret_kg:'Preț / kg (lei)',carcas:'Carcas (aduce animale)',mod:'Mod',alias:'Alte nume',utilizator:'Utilizator',parola:'Parolă',rol:'Rol',pagini:'Pagini',scriere:'Scriere'};
+const H={pagini:'iesire,facturi sau *',scriere:'Scanari,Comenzi,Plan'},SEL={carcas:['','TRUE'],mod:['carcasa','bucati'],tip:['cutie','kg','doner','burger'],rol:['admin','user'],activ:['Activ','Inactiv']};
 const err=(el,e)=>{el.innerHTML='<p class="err"></p>';el.firstChild.textContent=e.message;};
 export async function render(el,u,sub='Produse'){
   if(sub==='ProduseClient')return pc(el);
@@ -50,14 +50,14 @@ const setOf=s=>String(s??'').split(',').map(x=>x.trim()).filter(Boolean);
 const TREE=[
  {k:'iesire',t:'Ieșire',ch:[['scanare','Scanare ieșire',['Scanari','Comenzi']],['curse','Curse șoferi',['Livrari','OrdineCurse']]]},
  {k:'intrare',t:'Intrare',w:['Scanari']},
- {k:'receptie',t:'Materii prime intrate',ch:[['scan','Scanare factură',['FacturiIntrate','FacturiLinii']],['facturi','Facturi furnizori',['FacturiIntrate','FacturiLinii']]]},
+ {k:'receptie',t:'Materii prime intrate',ch:[['scan','Scanare factură',['FacturiIntrate','FacturiLinii']],['facturi','Facturi furnizori',['FacturiIntrate','FacturiLinii']],['animale','Intrare animale',['IntrariAnimale','IntrariAnimaleLinii']],['raport','Rapoarte furnizori',[]]]},
  {k:'comenzi',t:'Comenzi',w:['Comenzi']},
  {k:'facturi',t:'Facturi',w:[]},
  {k:'productie',t:'Producție',ch:[['plan','Plan',['Plan','Setari']],['comenzi','Comenzi materii prime',['ComenziFurnizori','Furnizori']],['necesar','Necesar materii',[]],['semiprocesate','Semiprocesate',['ReteteSemi','MateriiPrime']],['materii','Materii prime',['MateriiPrime']],['retete','Rețete',['Retete']]]},
  {k:'transari',t:'Tranșare',ch:[['zilnic','Tranșare (pe zi)',['Transari']],['preturi','Prețuri',['TransariPreturi']],['luna','Tabel lunar + setări',['Transari','TransariCategorii','TransariTaieturi','TransariPreturi']],['raport','Rapoarte',[]]]},
  {k:'locatii',t:'Locații',ch:[['harta','Hartă & locații',['LOCATION']],['lista','Listă locații',[]]]},
  {k:'stoc',t:'Stoc',w:[]},
- {k:'admin',t:'Admin (semi-admin)',ch:[['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['ProduseClient','Produse client',['ProduseClient']],['Soferi','Șoferi',['Soferi']],['DimensiuniDoner','Dimensiuni döner',['DimensiuniDoner']],['DimensiuniBurger','Dimensiuni burger',['DimensiuniBurger']]]}
+ {k:'admin',t:'Admin (semi-admin)',ch:[['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['ProduseClient','Produse client',['ProduseClient']],['Soferi','Șoferi',['Soferi']],['DimensiuniDoner','Dimensiuni döner',['DimensiuniDoner']],['DimensiuniBurger','Dimensiuni burger',['DimensiuniBurger']],['Furnizori','Furnizori (carcas)',['Furnizori']],['TipuriAnimale','Tipuri animale',['TipuriAnimale']],['ProduseCarcasa','Produse carcasă',['ProduseCarcasa']]]}
 ];
 const sumar=r=>{const p=setOf(r.pagini),s=setOf(r.scriere).filter(x=>!x.startsWith('m:'));return(p.includes('*')?'toate paginile':p.length+' secțiuni')+' · '+(s.includes('*')?'modifică tot':s.length+' tabele modificabile')+(p.some(x=>x==='admin'||x.startsWith('admin.'))?' · semi-admin':'');};
 async function ut(el,me){

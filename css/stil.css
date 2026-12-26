@@ -66,7 +66,7 @@ body.mo #sb{transform:none}
 .perm label{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--b);border-radius:12px;background:var(--row);font-size:14px;color:var(--t)}
 .perm label input{width:20px;height:20px;padding:0;flex:none}.perm label.sub{margin-left:16px}.perm small{display:block;color:var(--m)}
 
-.xr{display:flex;justify-content:flex-end;margin-top:6px}
+.xr{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:6px}
 .tb.gd td,.tb.gd th{white-space:nowrap;max-width:none;padding:2px 3px;border:1px solid var(--b)}
 .gd input{width:62px;height:28px;text-align:right;padding:0 5px;font-size:13px;border-radius:8px}.gd input.bad{background:rgba(255,59,48,.25)}
 .gd td.lbl,.gd th.lbl{position:sticky;left:0;z-index:3;background:var(--gp);min-width:190px;text-align:left;padding:2px 8px;font-weight:600}.gd th.lbl{z-index:6}
