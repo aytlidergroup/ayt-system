@@ -1,5 +1,5 @@
 // Google Sheet > Extensions > Apps Script. Rulați setup() o dată (după fiecare actualizare), apoi Deploy > Manage deployments > New version
-const SCHEMA={Produse:['cod','denumire','tip','kg_unitate','ordine'],Setari:['cheie','valoare'],Furnizori:['nume','cif','alias','carcas'],TipuriAnimale:['nume','mod','ordine'],ProduseCarcasa:['nume','cod'],IntrariAnimale:['id','data','furnizor','nr_factura','observatii','stare','creat','utilizator','finalizat'],IntrariAnimaleLinii:['id','intrare','tip','grup','cod','p1','p2','p3','p4','nr','kg','nota','ordine'],ComenziFurnizori:['id','saptamana','furnizor','produs','cod_materie','luni','marti','miercuri','joi','vineri','sambata','duminica','observatii','um','kg_buc'],FacturiIntrate:['id','data_factura','nr_factura','furnizor','cif_furnizor','client','cif_client','scadent_la','moneda','total_factura','creat','utilizator'],FacturiLinii:['id','factura','nr_crt','produs','um','cant','pret','valoare','tva','lot','prod','exp'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate','portal'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator','sofer','linie'],DimensiuniBurger:['gramaj'],Livrari:['id','data','sofer','client','status','ora','utilizator'],OrdineCurse:['id','sofer','client','ordine'],Chat:['id','data','ora','sender','text'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
+const SCHEMA={Secvente:['nume','valoare'],Articole:['id','cod','denumire','tip_articol','categorie_id','um_baza','kg_per_buc','mod_receptie','tip_vanzare','sarja_kg','valabilitate_zile','urmarire_lot','ordine_afisare','activ'],CategoriiArticole:['id','tip_articol','denumire','ordine'],Situri:['id','denumire','adresa'],Depozite:['id','sit_id','denumire','tip_depozit','activ'],Loturi:['id','cod_lot','articol_id','data_creare','data_productie','data_expirare','lot_furnizor','sursa_tip','sursa_id','activ'],StocCurent:['cheie','articol_id','lot_id','depozit_id','kg','buc'],MiscariStoc:['id','data_ora','articol_id','lot_id','depozit_id','tip_miscare','cantitate_kg','cantitate_buc','sursa_tip','sursa_id','transfer_id','utilizator','observatii','stornat_de'],Produse:['cod','denumire','tip','kg_unitate','ordine'],Setari:['cheie','valoare'],Furnizori:['nume','cif','alias','carcas'],TipuriAnimale:['nume','mod','ordine'],ProduseCarcasa:['nume','cod'],IntrariAnimale:['id','data','furnizor','nr_factura','observatii','stare','creat','utilizator','finalizat'],IntrariAnimaleLinii:['id','intrare','tip','grup','cod','p1','p2','p3','p4','nr','kg','nota','ordine'],ComenziFurnizori:['id','saptamana','furnizor','produs','cod_materie','luni','marti','miercuri','joi','vineri','sambata','duminica','observatii','um','kg_buc'],FacturiIntrate:['id','data_factura','nr_factura','furnizor','cif_furnizor','client','cif_client','scadent_la','moneda','total_factura','creat','utilizator'],FacturiLinii:['id','factura','nr_crt','produs','um','cant','pret','valoare','tva','lot','prod','exp'],Clienti:['id','denumire','activ'],ProduseClient:['id','client','produs','pret'],Soferi:['nume'],DimensiuniDoner:['dimensiune','min','max'],MateriiPrime:['cod','denumire','categorie','pret_kg','sarja'],Retete:['id','produs','materie','procent'],ReteteSemi:['id','semi','materie','procent'],Utilizatori:['utilizator','parola','rol','pagini','scriere'],Comenzi:['id','data','client','sofer','produs','cantitate','unitate','portal'],Scanari:['id','data','tip','client','cod_bara','produs','kg','utilizator','sofer','linie'],DimensiuniBurger:['gramaj'],Livrari:['id','data','sofer','client','status','ora','utilizator'],OrdineCurse:['id','sofer','client','ordine'],Chat:['id','data','ora','sender','text'],Plan:['id','saptamana','produs','dimensiune','cantitate'],Transari:['id','data','categorie','animale','kg','pret_animal','taieturi','formule'],TransariCategorii:['id','denumire','ordine'],TransariTaieturi:['id','categorie','denumire','ordine'],TransariPreturi:['id','categorie','taietura','pret','de_la']};
 function setup(){const ss=SpreadsheetApp.getActive();
  for(const k in SCHEMA){const s=ss.getSheetByName(k)||ss.insertSheet(k);if(s.getLastRow()===0)s.appendRow(SCHEMA[k]);}
  migr_(ss);
@@ -15,6 +15,7 @@ function setup(){const ss=SpreadsheetApp.getActive();
  if(tc.getLastRow()<2){const D=['Manzat','Vita Superioara','Vita adulta','Oaie'];tc.getRange(2,1,D.length,3).setValues(D.map((n,i)=>[i+1,n,i+1]));
   const L=['Gat Cu Os','Piept Cu Os','Piept Fara Os','Piept Fasonat (Felii Uscate)','Rasol Cu Os','Spata Cu Os','Spata Fara Os','Pulpa Cu Os','Pulpa Fara Os','Pulpa Fasonat','Antricot Cu Os','Antricot Fara Os','Vrabioara Fara Os','Vrabioara Fasonat','Muschi Ne Fasonat','Muschi Fasonat','T-Bon','CML','OASE','Seu','Coada','Tomahawk','Felii (pulpa, spata)'],rows=[];let id=1;
   D.forEach((n,ci)=>L.forEach((t,i)=>rows.push([id++,ci+1,t,i+1])));const tt=ss.getSheetByName('TransariTaieturi');if(tt.getLastRow()<2)tt.getRange(2,1,rows.length,4).setValues(rows);}
+ seedCore_();
  if(!ScriptApp.getProjectTriggers().some(t=>t.getHandlerFunction()==='actualizeazaClienti'))ScriptApp.newTrigger('actualizeazaClienti').timeBased().everyDays(1).atHour(3).create();}
 function migr_(ss){
  const hd=n=>{const s=ss.getSheetByName(n);return[s,s.getRange(1,1,1,Math.max(1,s.getLastColumn())).getValues()[0]];};
@@ -31,7 +32,8 @@ function actualizeazaClienti(){const C=rows_('Clienti'),O=rows_('Comenzi').rows,
  C.rows.forEach((r,i)=>{const t=last[r.denumire];if(t&&t<lim&&String(r.activ)!=='Inactiv'){C.s.getRange(i+2,ci+1).setValue('Inactiv');n++;}});return n;}
 function dt_(v){if(v instanceof Date)return v.getTime();const t=new Date(String(v).slice(0,10)+'T12:00:00');return isNaN(t)?0:t.getTime();}
 function react_(names){const C=rows_('Clienti'),ci=C.h.indexOf('activ');[...new Set(names)].forEach(n=>{const i=C.rows.findIndex(r=>r.denumire===n);if(i>=0&&String(C.rows[i].activ)==='Inactiv')C.s.getRange(i+2,ci+1).setValue('Activ');});}
-function doPost(e){let out;try{out=route(JSON.parse(e.postData.contents));}catch(err){out={error:String(err.message||err)};}
+function doPost(e){let out;try{const q=JSON.parse(e.postData.contents);if(q&&typeof q.fn==='string'&&!q.action&&typeof PO_doPost==='function')return PO_doPost(e);   // cererile portalului clienților (fn) merg la Portal_Cod.gs
+  out=route(q);}catch(err){out={error:String(err.message||err)};}
  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);}
 function azi_(){const ss=SpreadsheetApp.getActive();return Utilities.formatDate(new Date(),ss.getSpreadsheetTimeZone(),'yyyy-MM-dd');}
 function dstr_(v){return v instanceof Date?Utilities.formatDate(v,SpreadsheetApp.getActive().getSpreadsheetTimeZone(),'yyyy-MM-dd'):String(v).slice(0,10);}
@@ -43,9 +45,11 @@ function route(q){
   return{token:mk_(u),user:usr_(u)};}
  const me=usr_(chk_(q.token)),adm=me.rol==='admin';
  if(q.action==='me')return{user:me};
+ if(q.action==='migrareArticole'){if(!adm)throw new Error('Nu aveți permisiunea');return migrareArticole();}
  if(q.action==='clientiAuto'){if(!adm)throw new Error('Nu aveți permisiunea');return{ok:actualizeazaClienti()};}
  const wr=sh=>adm||me.scriere==='*'||me.scriere.split(',').includes(sh);
  if(q.action==='extractFactura'){if(!wr('FacturiIntrate'))throw new Error('Nu aveți permisiunea');return extract_(q);}
+ if(/^(stoc|lot)[A-Z]/.test(q.action||''))return stocRoute_(q,me,wr);
  if(q.action==='locGetAll')return locAll_();
  if(q.action==='locPhoto')return{photo:String(locSheet_().getRange(+q.row,10).getValue()||'')};
  if(q.action==='locUpdate'||q.action==='locAdd'){if(!wr('LOCATION'))throw new Error('Nu aveți permisiunea');return q.action==='locUpdate'?locUpd_(q.d):locAdd_(q.d);}
@@ -57,18 +61,19 @@ function route(q){
  const w=me.scriere==='*'||me.scriere.split(',').includes(q.sheet);
  const can=adm||(w&&(['save','saveMany'].includes(q.action)||(q.action==='del'&&!['Scanari','Utilizatori'].includes(q.sheet))));
  if(!can)throw new Error('Nu aveți permisiunea');
+ if(META[q.sheet])return coreCrud_(q);
  const r=rows_(q.sheet),ptz=['Comenzi','Scanari'].includes(q.sheet),az=ptz?azi_():'';
  const veche=o=>ptz&&o&&o.data!==undefined&&o.data!==''&&dstr_(o.data)<az,eroare=()=>new Error('Zi trecută: înregistrările din zilele anterioare nu mai pot fi modificate.');
- if(q.action==='saveMany'){const ix={};r.rows.forEach((x,i)=>ix[String(x[r.h[0]])]=i);const add=[];
+ if(q.action==='saveMany'){const ix={};r.rows.forEach((x,i)=>ix[String(x[r.h[0]])]=i);const add=[],nou=q.rows.map(o=>ix[String(o[r.h[0]])]===undefined);
   q.rows.forEach(o=>{const j=ix[String(o[r.h[0]])];if(veche(o)||(j!==undefined&&veche(r.rows[j])))throw eroare();});
   q.rows.forEach(o=>{const a=r.h.map(k=>o[k]??''),i=ix[String(o[r.h[0]])];if(i===undefined)add.push(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);});
   if(add.length)r.s.getRange(r.s.getLastRow()+1,1,add.length,r.h.length).setValues(add);
-  if(q.sheet==='Comenzi')react_(q.rows.filter(o=>+o.cantitate>0).map(o=>o.client));return{ok:q.rows.length};}
+  if(q.sheet==='Comenzi')react_(q.rows.filter(o=>+o.cantitate>0).map(o=>o.client));hook_(q.sheet,q.rows,me,nou);return{ok:q.rows.length};}
  const k0=r.h[0],key=q.action==='save'?q.row[k0]:q.key,i=r.rows.findIndex(x=>String(x[k0])===String(key));
  if((q.action==='save'&&(veche(q.row)||(i>=0&&veche(r.rows[i]))))||(q.action==='del'&&i>=0&&veche(r.rows[i])))throw eroare();
  if(q.action==='save'){const a=r.h.map(k=>q.row[k]??'');if(i<0)r.s.appendRow(a);else r.s.getRange(i+2,1,1,a.length).setValues([a]);
-  if(q.sheet==='Comenzi'&&+q.row.cantitate>0)react_([q.row.client]);return{ok:1};}
- if(q.action==='del'){if(i>=0)r.s.deleteRow(i+2);return{ok:1};}
+  if(q.sheet==='Comenzi'&&+q.row.cantitate>0)react_([q.row.client]);hook_(q.sheet,[q.row],me,[i<0]);return{ok:1};}
+ if(q.action==='del'){if(i>=0){const vechi=r.rows[i];r.s.deleteRow(i+2);hookDel_(q.sheet,vechi);}return{ok:1};}
  throw new Error('Operațiune invalidă');}
 // ===== Extragere factură cu Gemini (cheia în Script properties: GEMINI_KEY; modelul opțional: GEMINI_MODEL) =====
 const PROMPT_FACTURA='Ești un sistem de extragere a datelor din facturi românești (scanate sau fotografiate; pot fi mai multe pagini ale aceleiași facturi). Răspunde DOAR cu un JSON valid de forma {"furnizor":"","cif_furnizor":"","client":"","cif_client":"","nr_factura":"","data_factura":"YYYY-MM-DD","scadent_la":"YYYY-MM-DD","moneda":"RON","total_factura":"","items":[{"nr_crt":"","produs":"","um":"","cant":"","pret":"","valoare":"","tva":"","lot":"","prod":"","exp":""}]}. Reguli: numerele ca text cu punct zecimal și fără separator de mii; datele în format YYYY-MM-DD; dacă un câmp lipsește lasă șirul gol; extrage TOATE liniile de produse din toate paginile; nu inventa valori; "tva" este valoarea TVA a liniei (dacă lipsește, procentul); "lot", "prod" (data producției) și "exp" (data expirării) doar dacă apar pe linie.';

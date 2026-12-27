@@ -1,28 +1,31 @@
 import{list,save,del,call}from'../js/api.js';
 import{combo,nrm,gaseste}from'../js/cautare.js';
 import{eticheta}from'../js/utile.js';
-const T={Furnizori:'Furnizori',TipuriAnimale:'Tipuri animale',ProduseCarcasa:'Produse carcasă',Produse:'Produse',Clienti:'Clienți',ProduseClient:'Produse client',Soferi:'Șoferi',DimensiuniDoner:'Dimensiuni döner',DimensiuniBurger:'Dimensiuni burger',Utilizatori:'Utilizatori'};
-const L={cod:'Cod',denumire:'Denumire',tip:'Tip',kg_unitate:'Kg',id:'ID',activ:'Activ',nume:'Nume',dimensiune:'Dim. (kg)',gramaj:'Gramaj (g)',min:'Min kg',max:'Max kg',pret_kg:'Preț / kg (lei)',carcas:'Carcas (aduce animale)',mod:'Mod',alias:'Alte nume',utilizator:'Utilizator',parola:'Parolă',rol:'Rol',pagini:'Pagini',scriere:'Scriere'};
-const H={pagini:'iesire,facturi sau *',scriere:'Scanari,Comenzi,Plan'},SEL={carcas:['','TRUE'],mod:['carcasa','bucati'],tip:['cutie','kg','doner','burger'],rol:['admin','user'],activ:['Activ','Inactiv']};
+const T={Articole:'Articole (catalog unic)',CategoriiArticole:'Categorii articole',Situri:'Locații (situri)',Depozite:'Depozite',Setari:'Setări (ex. depozit_intrare / depozit_iesire = ID depozit)',Furnizori:'Furnizori',TipuriAnimale:'Tipuri animale',ProduseCarcasa:'Produse carcasă',Produse:'Produse',Clienti:'Clienți',ProduseClient:'Produse client',Soferi:'Șoferi',DimensiuniDoner:'Dimensiuni döner',DimensiuniBurger:'Dimensiuni burger',Utilizatori:'Utilizatori'};
+const L={tip_articol:'Tip articol',categorie_id:'Categorie',um_baza:'UM bază',kg_per_buc:'Kg / buc',mod_receptie:'Mod recepție',tip_vanzare:'Tip vânzare',sarja_kg:'Șarjă (kg)',valabilitate_zile:'Valabilitate (zile)',urmarire_lot:'Urmărire lot',ordine_afisare:'Ordine',sit_id:'Locație',tip_depozit:'Tip depozit',adresa:'Adresă',cheie:'Cheie',valoare:'Valoare',cod:'Cod',denumire:'Denumire',tip:'Tip',kg_unitate:'Kg',id:'ID',activ:'Activ',nume:'Nume',dimensiune:'Dim. (kg)',gramaj:'Gramaj (g)',min:'Min kg',max:'Max kg',pret_kg:'Preț / kg (lei)',carcas:'Carcas (aduce animale)',mod:'Mod',alias:'Alte nume',utilizator:'Utilizator',parola:'Parolă',rol:'Rol',pagini:'Pagini',scriere:'Scriere'};
+const H={pagini:'iesire,facturi sau *',scriere:'Scanari,Comenzi,Plan'},SEL={tip_articol:['MATERIE_PRIMA','ANIMAL','TAIETURA','SEMIPRODUS','PRODUS_FINIT','AMBALAJ'],um_baza:['KG','BUC'],mod_receptie:['STANDARD','ANIMAL_4_PARTI','ANIMAL_BUCATI'],tip_vanzare:['CUTIE','KG','DONER','BURGER'],urmarire_lot:['DA','NU'],tip_depozit:['CARCASE','MATERII_PRIME','PRODUSE_FINITE','MIXT'],carcas:['','TRUE'],mod:['carcasa','bucati'],tip:['cutie','kg','doner','burger'],rol:['admin','user'],activ:['Activ','Inactiv']};
+const AUTO=['Articole','CategoriiArticole','Situri','Depozite'],FKS={sit_id:['Situri','denumire'],categorie_id:['CategoriiArticole','denumire']};   // tabele cu ID automat; chei străine afișate ca liste
 const err=(el,e)=>{el.innerHTML='<p class="err"></p>';el.firstChild.textContent=e.message;};
 export async function render(el,u,sub='Produse'){
   if(sub==='ProduseClient')return pc(el);
   if(sub==='Utilizatori')return ut(el,u);
   el.innerHTML='<h2></h2><div class="glass pnl"><div class="bar"><label class="gr">Căutare<input id="f" placeholder="Scrieți orice parte…"></label><button class="btn p" id="nw">+ Rând nou</button><span class="mut" id="n"></span></div><div class="sc mt"><table class="tb ed" id="tb"></table></div></div>';
   el.querySelector('h2').textContent=T[sub]||sub;
-  let d;try{d=await list(sub);}catch(e){return err(el.querySelector('.sc'),e);}
+  let d,fkd={};try{d=await list(sub);await Promise.all(Object.keys(FKS).filter(k=>d.headers.includes(k)).map(async k=>{fkd[k]=(await list(FKS[k][0])).rows;}));}catch(e){return err(el.querySelector('.sc'),e);}
   const tb=el.querySelector('#tb'),f=el.querySelector('#f');
   tb.innerHTML='<thead><tr><th class="n">#</th>'+d.headers.map(h=>'<th>'+(L[h]||h)+'</th>').join('')+'<th class="n"></th></tr></thead><tbody></tbody>';const body=tb.tBodies[0];
-  const cell=(h,v,ro)=>{let i;if(SEL[h]){i=document.createElement('select');i.innerHTML='<option value=""></option>'+SEL[h].map(o=>'<option>'+o+'</option>').join('');}
+  const cell=(h,v,ro)=>{let i;if(FKS[h]&&fkd[h]){i=document.createElement('select');i.innerHTML='<option value=""></option>'+fkd[h].map(x=>'<option value="'+x.id+'">'+x.id+' · '+String(x[FKS[h][1]]??'').replace(/[<&]/g,' ')+'</option>').join('');}
+    else if(SEL[h]){i=document.createElement('select');i.innerHTML='<option value=""></option>'+SEL[h].map(o=>'<option>'+o+'</option>').join('');}
     else{i=document.createElement('input');i.placeholder=H[h]||'';if(h==='denumire')i.style.minWidth='260px';}i.value=v??'';if(ro)i.readOnly=true;return i;};
   const num=()=>{const q=nrm(f.value).trim();let n=0;[...body.rows].forEach(tr=>{const hit=!q||nrm([...tr.querySelectorAll('input,select')].map(i=>i.value).join(' ')).includes(q);tr.hidden=!hit;if(hit){n++;tr.firstChild.textContent=n;}});el.querySelector('#n').textContent=n+' rânduri';};
-  const row=(r,isNew)=>{const tr=document.createElement('tr'),ins=[];tr.innerHTML='<td class="n"></td>';
-    d.headers.forEach((h,k)=>{const td=document.createElement('td'),i=cell(h,r[h],k===0&&!isNew);ins.push(i);td.append(i);tr.append(td);});
+  const row=(r,isNew)=>{const tr=document.createElement('tr'),ins=[],auto=AUTO.includes(sub);tr.innerHTML='<td class="n"></td>';
+    d.headers.forEach((h,k)=>{const td=document.createElement('td'),i=cell(h,r[h],k===0&&(!isNew||auto));if(k===0&&auto&&isNew)i.placeholder='auto';ins.push(i);td.append(i);tr.append(td);});
     if(isNew){const a=d.headers.indexOf('activ');if(a>=0)ins[a].value='Activ';}
     const x=document.createElement('td');x.className='n';x.innerHTML='<button class="x" title="Șterge">✕</button>';tr.append(x);
     const flash=c=>{tr.classList.add(c);setTimeout(()=>tr.classList.remove(c),700);};
-    ins.forEach(i=>i.onchange=async()=>{if(!String(ins[0].value).trim())return;const o={};ins.forEach((j,k)=>o[d.headers[k]]=j.value);
-      try{await save(sub,o);ins[0].readOnly=true;flash('ok');}catch(e){flash('bad');alert(e.message);}});
+    const doSave=async()=>{const o={};ins.forEach((j,k)=>o[d.headers[k]]=j.value);try{const rs=await save(sub,o);if(rs&&rs.id!==undefined)ins[0].value=rs.id;ins[0].readOnly=true;tr.dataset.s='1';if(sv)sv.remove();flash('ok');}catch(e){flash('bad');alert(e.message);}};
+    let sv=null;if(auto&&isNew){sv=document.createElement('button');sv.className='btn s p';sv.textContent='💾';sv.title='Salvează rândul nou';sv.onclick=doSave;x.prepend(sv);}
+    ins.forEach(i=>i.onchange=()=>{if(auto&&!String(ins[0].value).trim())return;if(!auto&&!String(ins[0].value).trim())return;doSave();});
     x.firstChild.onclick=async()=>{const key=ins[0].value;if(key&&!confirm('Sigur ștergeți?'))return;try{if(key)await del(sub,key);tr.remove();num();}catch(e){alert(e.message);}};
     return{tr,ins};};
   d.rows.forEach(r=>body.append(row(r,false).tr));num();f.oninput=num;
@@ -57,7 +60,8 @@ const TREE=[
  {k:'transari',t:'Tranșare',ch:[['zilnic','Tranșare (pe zi)',['Transari']],['preturi','Prețuri',['TransariPreturi']],['luna','Tabel lunar + setări',['Transari','TransariCategorii','TransariTaieturi','TransariPreturi']],['raport','Rapoarte',[]]]},
  {k:'locatii',t:'Locații',ch:[['harta','Hartă & locații',['LOCATION']],['lista','Listă locații',[]]]},
  {k:'stoc',t:'Stoc',w:[]},
- {k:'admin',t:'Admin (semi-admin)',ch:[['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['ProduseClient','Produse client',['ProduseClient']],['Soferi','Șoferi',['Soferi']],['DimensiuniDoner','Dimensiuni döner',['DimensiuniDoner']],['DimensiuniBurger','Dimensiuni burger',['DimensiuniBurger']],['Furnizori','Furnizori (carcas)',['Furnizori']],['TipuriAnimale','Tipuri animale',['TipuriAnimale']],['ProduseCarcasa','Produse carcasă',['ProduseCarcasa']]]}
+ {k:'depozit',t:'Depozit',ch:[['stoc','Stoc pe depozit',[]],['miscari','Mișcări',['MiscariStoc']],['transfer','Transfer',['MiscariStoc']],['loturi','Loturi',['Loturi']]]},
+ {k:'admin',t:'Admin (semi-admin)',ch:[['Articole','Articole (catalog unic)',['Articole','CategoriiArticole']],['CategoriiArticole','Categorii articole',['CategoriiArticole']],['Situri','Locații (situri)',['Situri']],['Depozite','Depozite',['Depozite']],['Setari','Setări',['Setari']],['Produse','Produse',['Produse']],['Clienti','Clienți',['Clienti']],['ProduseClient','Produse client',['ProduseClient']],['Soferi','Șoferi',['Soferi']],['DimensiuniDoner','Dimensiuni döner',['DimensiuniDoner']],['DimensiuniBurger','Dimensiuni burger',['DimensiuniBurger']],['Furnizori','Furnizori (carcas)',['Furnizori']],['TipuriAnimale','Tipuri animale',['TipuriAnimale']],['ProduseCarcasa','Produse carcasă',['ProduseCarcasa']]]}
 ];
 const sumar=r=>{const p=setOf(r.pagini),s=setOf(r.scriere).filter(x=>!x.startsWith('m:'));return(p.includes('*')?'toate paginile':p.length+' secțiuni')+' · '+(s.includes('*')?'modifică tot':s.length+' tabele modificabile')+(p.some(x=>x==='admin'||x.startsWith('admin.'))?' · semi-admin':'');};
 async function ut(el,me){

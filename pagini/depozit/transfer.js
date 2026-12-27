@@ -1,0 +1,24 @@
+import{call}from'../../js/api.js';
+import{combo}from'../../js/cautare.js';
+const f3=v=>+(+v).toFixed(3),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export async function render(el,u){
+  let S;try{S=await call('stocSumar');}catch(e){el.innerHTML='<h2>Transfer între depozite</h2><p class="err"></p>';el.querySelector('.err').textContent=e.message+' — actualizați Cod.gs și Stoc.gs, rulați setup() și migrareArticole(), apoi „New version”.';return;}
+  el.innerHTML='<h2>Transfer între depozite</h2><div class="glass pnl"><div class="bar"><label>Din depozit<select id="a"></select></label><label>În depozit<select id="b"></select></label><label class="gr">Articol (doar cele cu stoc în depozitul sursă)<div id="ar"></div></label></div><div class="bar mt"><label class="gr">Lot<select id="lt"></select></label><label>Kg<input id="kg" inputmode="decimal" style="width:100px"></label><label>Buc<input id="bc" inputmode="decimal" style="width:90px"></label><label class="gr">Observații (opțional)<input id="ob"></label><button class="btn p" id="go" type="button">Transferă</button></div><p class="mut" id="i"></p><div class="err" id="e"></div><div class="mut" id="ok"></div></div><div class="glass pnl mt"><b>Ultimele transferuri</b><div class="sc mt"><table class="tb" id="tb"></table></div></div>';
+  const $=i=>el.querySelector('#'+i);let A={},D={},L={},art=null;
+  const idx=()=>{A={};D={};L={};S.articole.forEach(a=>A[a.id]=a);S.depozite.forEach(d=>D[d.id]=d);S.loturi.forEach(l=>L[l.id]=l);};idx();
+  const opt=S.depozite.filter(d=>d.activ!=='Inactiv').map(d=>'<option value="'+d.id+'">'+esc(d.denumire)+'</option>').join('');$('a').innerHTML=opt;$('b').innerHTML=opt;if($('b').options.length>1)$('b').selectedIndex=1;
+  let cmb;const items=()=>{const ids=new Set(S.rows.filter(r=>String(r.depozit_id)===$('a').value&&(r.kg>0.0005||r.buc>0.0005)).map(r=>r.articol_id));return S.articole.filter(a=>ids.has(a.id));};
+  const mk=()=>{art=null;$('ar').innerHTML='';cmb=combo($('ar'),{items:items(),text:a=>a.cod+' · '+a.denumire,placeholder:'Căutați articolul…',onPick:x=>{art=x;lots();}});lots();};
+  function lots(){const m=art?S.rows.filter(r=>r.articol_id===art.id&&String(r.depozit_id)===$('a').value&&r.lot_id!==''&&(r.kg>0.0005||r.buc>0.0005)):[];
+    $('lt').innerHTML='<option value="">Automat (primul care expiră)</option>'+m.map(r=>{const l=L[r.lot_id]||{};return'<option value="'+r.lot_id+'">'+esc(l.cod_lot||r.lot_id)+' · '+f3(r.kg)+' kg / '+f3(r.buc)+' buc'+(l.data_expirare?' · exp. '+l.data_expirare:'')+'</option>';}).join('');
+    const t=art?S.rows.filter(r=>r.articol_id===art.id&&String(r.depozit_id)===$('a').value):[];$('i').textContent=art?'Disponibil în depozitul sursă: '+f3(t.reduce((s,r)=>s+r.kg,0))+' kg / '+f3(t.reduce((s,r)=>s+r.buc,0))+' buc':'';}
+  $('a').onchange=mk;mk();
+  $('go').onclick=async()=>{$('e').textContent='';$('ok').textContent='';if(!art){$('e').textContent='Alegeți articolul.';return;}
+    try{await call('stocTransfer',{articol_id:art.id,de_la:+$('a').value,la:+$('b').value,lot_id:$('lt').value,kg:$('kg').value,buc:$('bc').value,obs:$('ob').value});$('ok').textContent='Transfer înregistrat.';$('kg').value=$('bc').value=$('ob').value='';S=await call('stocSumar');idx();mk();await hist();}catch(x){$('e').textContent=x.message;}};
+  async function hist(){try{const r=await call('stocMiscari',{tip:'TRANSFER',limit:400}),by={};
+      r.rows.forEach(m=>{const k=m.transfer_id+'|'+m.lot_id,o=by[k]||(by[k]={t:m.data_ora,a:m.articol_id,lot:m.lot_id,kg:0,buc:0,ob:m.observatii,u:m.utilizator});if(+m.cantitate_kg<0||(+m.cantitate_kg===0&&+m.cantitate_buc<0))o.din=m.depozit_id;else{o.in=m.depozit_id;o.kg+=+m.cantitate_kg;o.buc+=+m.cantitate_buc;}});
+      const t=$('tb');t.innerHTML='<thead><tr><th>Data / ora</th><th>Articol</th><th>Lot</th><th>Din</th><th>În</th><th class="r" data-s>Kg</th><th class="r" data-s>Buc</th><th>Utilizator</th><th>Observații</th></tr></thead><tbody></tbody>';
+      Object.values(by).forEach(o=>{const tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td></td><td></td><td class="r"></td><td class="r"></td><td></td><td></td>';const c=tr.children;
+        c[0].textContent=String(o.t).slice(0,16);c[1].textContent=((A[o.a]||{}).cod||'')+' · '+((A[o.a]||{}).denumire||'');c[2].textContent=(L[o.lot]||{}).cod_lot||'';c[3].textContent=(D[o.din]||{}).denumire||'';c[4].textContent=(D[o.in]||{}).denumire||'';c[5].textContent=f3(o.kg);c[6].textContent=f3(o.buc);c[7].textContent=o.u||'';c[8].textContent=o.ob||'';t.tBodies[0].append(tr);});
+      if(!t.tBodies[0].rows.length)t.tBodies[0].innerHTML='<tr><td colspan="9" class="mut">Niciun transfer încă.</td></tr>';}catch(e){$('tb').innerHTML='<tbody><tr><td class="err">'+esc(e.message)+'</td></tr></tbody>';}}
+  hist();}
