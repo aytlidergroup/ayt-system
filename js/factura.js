@@ -25,7 +25,8 @@ export function editor(host,o){
   async function salveaza(){const h=cite();if(!h.furnizor&&!h.nr_factura){st('Completați cel puțin furnizorul sau numărul facturii.',1);return;}
     const dup=h.nr_factura?H.find(x=>String(x.id)!==String(inv.id)&&String(x.nr_factura)===h.nr_factura&&normName(x.furnizor)===normName(h.furnizor)):null;
     if(dup&&!confirm('Există deja o factură cu același număr și același furnizor. Salvați oricum (duplicat)?'))return;
-    const id=inv.id||('F'+Date.now().toString(36)),row={id,...h,total_factura:nr(h.total_factura),creat:inv.creat||new Date().toISOString().slice(0,16).replace('T',' '),utilizator:inv.utilizator||o.u.utilizator};
+    if(inv.receptie_id&&!confirm('Factura are o recepție confirmată în stoc. Modificarea ei nu schimbă stocul (redeschideți recepția pentru asta). Continuați?'))return;
+    const id=inv.id||('F'+Date.now().toString(36)),row={furnizor_id:inv.furnizor_id||'',receptie_id:inv.receptie_id||'',id,...h,total_factura:nr(h.total_factura),creat:inv.creat||new Date().toISOString().slice(0,16).replace('T',' '),utilizator:inv.utilizator||o.u.utilizator};
     const ls=lines.filter(l=>CAMP.some(([k])=>k!=='nr_crt'&&String(l[k]??'').trim()!=='')).map((l,i)=>({id:id+'|'+(i+1),factura:id,nr_crt:String(l.nr_crt||i+1),produs:l.produs||'',um:l.um||'',cant:nr(l.cant),pret:nr(l.pret),valoare:nr(l.valoare),tva:nr(l.tva),lot:l.lot||'',prod:l.prod||'',exp:l.exp||''}));
     $('sv').disabled=true;st('Se salvează…');
     try{await save('FacturiIntrate',row);const keep=new Set(ls.map(x=>x.id));for(const x of L.filter(x=>String(x.factura)===id&&!keep.has(String(x.id)))){await del('FacturiLinii',x.id);L.splice(L.indexOf(x),1);}
