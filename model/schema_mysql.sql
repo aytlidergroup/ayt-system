@@ -240,11 +240,26 @@ CREATE TABLE loturi (
   furnizor_id     BIGINT UNSIGNED NULL,
   sursa_tip       ENUM('RECEPTIE','PRODUCTIE','TRANSARE','AJUSTARE') NOT NULL,
   sursa_id        BIGINT UNSIGNED NULL,
+  pret_kg         DECIMAL(14,4) NULL,                        -- cost / preț pe kg al lotului (din factură sau calculat la tranșare)
+  pret_sursa      ENUM('FACTURA','TRANSARE','MANUAL','PRODUCTIE') NULL,
   creat_la        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_lot (articol_id, cod_lot, furnizor_id),
   KEY ix_lot_exp (data_expirare),
   FOREIGN KEY (articol_id)  REFERENCES articole(id),
   FOREIGN KEY (furnizor_id) REFERENCES furnizori(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE loturi_legaturi (                              -- urmărire lot: din ce loturi s-a obținut un lot (tranșare, producție)
+  id               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  lot_copil_id     BIGINT UNSIGNED NOT NULL,
+  lot_parinte_id   BIGINT UNSIGNED NOT NULL,
+  kg_parinte       DECIMAL(14,3) NOT NULL,                   -- kg din lotul părinte atribuite lotului copil
+  tip              ENUM('TRANSARE','PRODUCTIE','TRANSFER_SCHIMBARE') NOT NULL,
+  sursa_tip        VARCHAR(30) NOT NULL,
+  sursa_id         VARCHAR(60) NOT NULL,
+  KEY ix_leg_copil (lot_copil_id), KEY ix_leg_parinte (lot_parinte_id),
+  FOREIGN KEY (lot_copil_id)   REFERENCES loturi(id),
+  FOREIGN KEY (lot_parinte_id) REFERENCES loturi(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE miscari_stoc (                                -- JURNALUL STOCULUI: intrare = +, ieșire = −; stocul = suma mișcărilor

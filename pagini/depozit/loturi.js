@@ -1,4 +1,4 @@
-import{call,save}from'../../js/api.js';
+import{call,save,list}from'../../js/api.js';
 import{nrm}from'../../js/cautare.js';
 const f3=v=>+(+v).toFixed(3),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TIP={RECEPTIE:'Recepție',PRODUCTIE_INTRARE:'Intrare producție',CONSUM_PRODUCTIE:'Consum producție',TRANSARE_INTRARE:'Tranșare (intrare)',TRANSARE_IESIRE:'Tranșare (ieșire)',VANZARE_IESIRE:'Ieșire vânzare',TRANSFER:'Transfer',AJUSTARE:'Ajustare',INTRARE_MANUALA:'Intrare manuală',IESIRE_MANUALA:'Ieșire manuală'};
@@ -6,7 +6,7 @@ const loc=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return d.getFul
 export async function render(el,u){
   let S;try{S=await call('stocSumar');}catch(e){el.innerHTML='<h2>Loturi</h2><p class="err"></p>';el.querySelector('.err').textContent=e.message+' — actualizați Cod.gs și Stoc.gs, rulați setup() și migrareArticole(), apoi „New version”.';return;}
   el.innerHTML='<h2>Loturi</h2><div class="glass pnl"><div class="bar"><label class="gr">Căutare<input id="q" placeholder="cod lot, articol, cod…"></label><label>Stare<select id="s"><option value="">Toate</option><option value="stoc">Cu stoc</option><option value="epuizat">Epuizate</option><option value="expirat">Expirate cu stoc</option></select></label><button class="btn" id="r" type="button">↻</button></div><p class="mut" id="n"></p><div class="sc mt"><table class="tb" id="tb"></table></div></div><div class="glass pnl mt" id="tr" hidden></div>';
-  const $=i=>el.querySelector('#'+i),azi=loc();let A={},D={},sel=null;
+  const $=i=>el.querySelector('#'+i),azi=loc();let A={},D={},sel=null,X=null;
   const idx=()=>{A={};D={};S.articole.forEach(a=>A[a.id]=a);S.depozite.forEach(d=>D[d.id]=d);};idx();
   function draw(){const q=$('q').value,st=$('s').value,t=$('tb');
     const rem={};S.rows.forEach(r=>{if(r.lot_id==='')return;const o=rem[r.lot_id]||(rem[r.lot_id]={kg:0,buc:0,d:[]});o.kg+=r.kg;o.buc+=r.buc;if(r.kg>0.0005||r.buc>0.0005)o.d.push((D[r.depozit_id]||{}).denumire||'?');});
@@ -22,6 +22,14 @@ export async function render(el,u){
   async function open(l){sel=l;const b=$('tr');b.hidden=false;b.innerHTML='<div class="hd"><b></b></div><div class="bar mt"><label>Expirare<input type="date" id="ex"></label><label>Lot furnizor<input id="lf" style="width:140px"></label><button class="btn s" id="sv" type="button">Salvează</button></div><p class="mut" id="sm"></p><div class="sc"><table class="tb" id="tt"></table></div>';
     const a=A[l.articol_id]||{};b.querySelector('b').textContent='Lot '+l.cod_lot+' — '+(a.cod||'')+' · '+(a.denumire||'')+' — de la intrare până la ultima mișcare';b.querySelector('#ex').value=l.data_expirare||'';b.querySelector('#lf').value=l.lot_furnizor||'';
     b.querySelector('#sv').onclick=async()=>{try{await save('Loturi',Object.assign({},l,{data_expirare:b.querySelector('#ex').value,lot_furnizor:b.querySelector('#lf').value.trim()}));l.data_expirare=b.querySelector('#ex').value;l.lot_furnizor=b.querySelector('#lf').value.trim();b.querySelector('#sm').textContent='Salvat.';draw();}catch(e){alert(e.message);}};
+    const tr0=document.createElement('div');tr0.className='mt';tr0.id='tree';b.append(tr0);
+    (async()=>{try{if(!X)X=(await Promise.all(['LoturiLegaturi','IntrariAnimale','Receptii','Furnizori'].map(list))).map(x=>x.rows);const[LG,IA,RC,FU]=X,fn=id=>(FU.find(f=>String(f.id)===String(id))||{}).nume||'';
+        const src=x=>x.sursa_tip==='IntrariAnimale'?'Intrare animale · '+fn((IA.find(y=>String(y.id)===String(x.sursa_id))||{}).furnizor_id):x.sursa_tip==='Receptii'?'Recepție · '+fn((RC.find(y=>String(y.id)===String(x.sursa_id))||{}).furnizor_id):x.sursa_tip==='Transari'?'Tranșare '+x.sursa_id:x.sursa_tip==='PRODUCTIE'?'Producție (scanare)':x.sursa_tip||'';
+        const nm=x=>{const a=A[x.articol_id]||{};return '<b>'+esc(x.cod_lot)+'</b> · '+esc(a.denumire||'')+' · '+esc(src(x))+(+x.pret_kg>0?' · '+f3(x.pret_kg)+' lei/kg':'')+(x.data_expirare?' · exp. '+esc(x.data_expirare):'');};
+        const walk=(id,dir,dep,seen)=>{if(dep>6)return'';const ls=LG.filter(g=>String(dir==='up'?g.lot_copil_id:g.lot_parinte_id)===String(id));if(!ls.length)return'';return'<ul style="margin:2px 0 2px 16px">'+ls.map(g=>{const oid=dir==='up'?g.lot_parinte_id:g.lot_copil_id,o=S.loturi.find(z=>String(z.id)===String(oid));if(!o||seen.has(String(oid)))return'';const sn=new Set(seen);sn.add(String(oid));return'<li><a href="#" data-l="'+o.id+'">'+nm(o)+'</a> <span class="mut">('+f3(g.kg_parinte)+' kg)</span>'+walk(oid,dir,dep+1,sn)+'</li>';}).join('')+'</ul>';};
+        const up=walk(l.id,'up',0,new Set([String(l.id)])),dn=walk(l.id,'down',0,new Set([String(l.id)]));
+        tr0.innerHTML='<div><b>Provine din</b> <span class="mut">(înapoi: de la ce loturi și furnizor a pornit)</span><div>'+nm(l)+'</div>'+(up||'<div class="mut" style="margin-left:16px">— lot de bază (intrare de la furnizor / producție)</div>')+'</div><div class="mt"><b>S-a transformat în</b> <span class="mut">(înainte: ce s-a obținut din el)</span>'+(dn||'<div class="mut" style="margin-left:16px">— nu a fost transformat</div>')+'</div>';
+        tr0.querySelectorAll('a[data-l]').forEach(a=>a.onclick=ev=>{ev.preventDefault();const o=S.loturi.find(z=>String(z.id)===a.dataset.l);if(o)open(o);});}catch(e){tr0.textContent=e.message;}})();
     try{const r=await call('lotTrace',{lot_id:l.id});let sold=0,intr=0,iesit=0;const t=b.querySelector('#tt');
       t.innerHTML='<thead><tr><th>Data / ora</th><th>Mișcare</th><th>Depozit</th><th class="r">Kg</th><th class="r">Buc</th><th class="r">Sold lot (kg)</th><th>Sursă</th><th>Utilizator</th><th>Observații</th></tr></thead><tbody></tbody>';
       r.rows.forEach(m=>{const k=+m.cantitate_kg||0,tr=document.createElement('tr');tr.innerHTML='<td></td><td></td><td></td><td class="r"></td><td class="r"></td><td class="r"></td><td></td><td></td><td></td>';const c=tr.children;
