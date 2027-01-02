@@ -116,3 +116,17 @@ body.mo #sb{transform:none}
 .thumb button{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border:0;border-radius:99px;background:rgba(15,23,42,.8);color:#fff;cursor:pointer}
 .cam{position:fixed;inset:0;z-index:400;background:#000;display:flex;flex-direction:column}.cams{position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center}.cams video,.cams img{width:100%;height:100%;object-fit:cover}
 .camb{background:rgba(15,23,42,.95);padding:14px 16px max(24px,env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center}.camb[hidden]{display:none}.camb .btn{flex:1;max-width:240px;height:48px}
+/* ferestre / formulare */
+.mdl-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;z-index:1000;padding:16px;overflow:auto}
+.mdl{background:var(--gp,#fff);color:var(--t,#111);border:1px solid var(--b,#ddd);border-radius:16px;padding:16px;width:100%;max-width:560px;margin:auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.mdl.lat{max-width:1000px}
+.mdl-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:17px}
+.mdl-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.mdl-l{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--m,#666)}
+.mdl-l.full{grid-column:1/-1}.mdl-l.chk{flex-direction:row;align-items:center;gap:8px}
+.mdl-l input,.mdl-l select,.mdl-l textarea{font-size:15px}
+.mdl-f{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.mdl-b{max-height:70vh;overflow:auto}
+.ac-card{border:1px solid var(--b,#ddd);border-radius:12px;margin-top:10px;overflow:hidden}
+.ac-h{display:flex;gap:8px;align-items:center;padding:10px 12px;cursor:pointer;flex-wrap:wrap}
+.ac-h b{flex:1;min-width:140px}.ac-c{padding:0 12px 12px}

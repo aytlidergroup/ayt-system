@@ -28,7 +28,7 @@ export async function render(el,u){
     const names=ids.map(i=>FU.find(f=>String(f.id)===i)).filter(Boolean).sort((x,y)=>String(x.nume).localeCompare(String(y.nume)));
     if(!names.length)lst.innerHTML='<div class="glass pnl mt"><span class="mut">Nicio comandă în această săptămână. Alegeți un furnizor sus și apăsați „Adaugă în săptămână”.</span></div>';
     names.forEach(F=>{const p=document.createElement('div'),car=esteCarcas(F.carcas);p.className='glass pnl mt';p.dataset.mid='f:'+F.id;
-      p.innerHTML='<div class="hd"><b></b><button class="btn s d" type="button" title="Elimină furnizorul din săptămână">🗑 Elimină</button></div><p class="mut sm"></p><div class="bar"><label class="gr">Produs nou<input list="'+(car?'mpc':'mpl')+'" placeholder="cod sau denumire din catalog…"></label><button class="btn p s" type="button">+ Adaugă produs</button></div><div class="sc mt"><table class="tb ed"></table></div>';
+      p.innerHTML='<div class="hd"><b></b><button class="btn s d" type="button" title="Elimină furnizorul din săptămână">🗑 Elimină</button></div><p class="mut sm"></p><div class="bar"><label class="gr">Produs nou<div data-pc="1"></div></label><button class="btn p s" type="button">+ Adaugă produs</button></div><div class="sc mt"><table class="tb ed"></table></div>';
       p.querySelector('b').textContent=F.nume+(F.cif?' · CIF '+F.cif:'')+(car?' · animale':'');const t=p.querySelector('table'),sm=p.querySelector('.sm');
       const rez=()=>{const rr=sapt().filter(r=>String(r.furnizor_id)===String(F.id)),s=sintezaFurnizor({F,R,RL,IA,IL,a:a0,b:b0,rows:rr});
         sm.textContent='Comandat '+txtUm(s.ordKg,s.ordBuc)+' · Primit '+txtUm(s.primKg,s.primBuc)+' · Rămas '+txtUm(s.ramKg,s.ramBuc)+(s.et.length?' · '+s.et.join(', '):' · nimic primit încă');sm.style.color=(s.ordKg+s.ordBuc)>0&&!s.ramKg&&!s.ramBuc?'var(--ok)':'';return s;};
@@ -44,9 +44,9 @@ export async function render(el,u){
           kb.onchange=()=>{const v=expr(kb.value);if(Number.isNaN(v)){kb.value=r.kg_buc??'';return;}r.kg_buc=v===null?'':v;kb.value=r.kg_buc;saveRow(r);refP();rez();};
           ob.onchange=()=>{r.observatii=ob.value.trim();saveRow(r);};
           c[13].firstChild.onclick=async()=>{if(!confirm('Ștergeți produsul „'+(ar.denumire||r.produs)+'” din comandă?'))return;try{await del('ComenziFurnizori',r.id);CF.splice(CF.indexOf(r),1);tab();}catch(e){alert(e.message);}};t.tBodies[0].append(tr);});}
-      const inp=p.querySelector('input[list]');
-      p.querySelectorAll('button')[1].onclick=async()=>{const v=inp.value.trim();if(!v)return;const a=act().find(x=>eti(x)===v)||act().find(x=>String(x.denumire)===v);if(!a){alert('Produsul nu există în catalog. Adăugați-l în Admin › Articole.');return;}
-        if(sapt().some(r=>String(r.furnizor_id)===String(F.id)&&String(r.articol_id)===String(a.id))){alert('Produsul este deja în comandă.');return;}const r=linie(F,a);try{await save('ComenziFurnizori',r);CF.push(r);inp.value='';extra.delete(String(F.id));tab();}catch(e){alert(e.message);}};
+      let pa=null;const mkc=()=>{const h=p.querySelector('[data-pc]');h.innerHTML='';pa=null;combo(h,{items:car?act():act().filter(a=>!eAnimal(a)),text:eti,placeholder:'căutați produsul (cod sau nume)…',onPick:a=>{pa=a;}});};mkc();
+      p.querySelectorAll('button')[1].onclick=async()=>{const a=pa;if(!a){alert('Căutați și alegeți un produs din catalog (dacă lipsește, adăugați-l în Admin › Catalog › Articole).');return;}
+        if(sapt().some(r=>String(r.furnizor_id)===String(F.id)&&String(r.articol_id)===String(a.id))){alert('Produsul este deja în comandă.');return;}const r=linie(F,a);try{await save('ComenziFurnizori',r);CF.push(r);mkc();extra.delete(String(F.id));tab();}catch(e){alert(e.message);}};
       p.querySelector('.d').onclick=async()=>{if(!confirm('Eliminați furnizorul „'+F.nume+'” și toate produsele lui din această săptămână?'))return;try{for(const r of sapt().filter(x=>String(x.furnizor_id)===String(F.id))){await del('ComenziFurnizori',r.id);CF.splice(CF.indexOf(r),1);}extra.delete(String(F.id));draw();}catch(e){alert(e.message);}};
       tab();lst.append(p);});
     mutabil([lst],{key:'comenzi-furnizori'});}

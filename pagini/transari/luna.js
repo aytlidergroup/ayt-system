@@ -62,6 +62,7 @@ export async function render(el,u){
   function opts(){$('y').innerHTML=[...new Set([now.getFullYear()-2,now.getFullYear()-1,now.getFullYear(),now.getFullYear()+1,Y])].sort().map(y=>'<option>'+y+'</option>').join('');$('y').value=Y;$('m').innerHTML=LUNI.map((l,i)=>'<option value="'+(i+1)+'">'+l+'</option>').join('');$('m').value=Mo;}
   function nav(d){Mo+=d;if(Mo<1){Mo=12;Y--;}if(Mo>12){Mo=1;Y++;}opts();draw();}
   $('y').onchange=()=>{Y=+$('y').value;draw();};$('m').onchange=()=>{Mo=+$('m').value;draw();};$('pv').onclick=()=>nav(-1);$('nx').onclick=()=>nav(1);$('md').onchange=()=>{mode=$('md').value;draw();};
+  $('st').hidden=true;
   $('st').onclick=()=>{$('set').hidden=!$('set').hidden;if(!$('set').hidden){setari();$('set').scrollIntoView({behavior:'smooth',block:'nearest'});}};
   // ===== Setări: categorii, tăieturi, prețuri =====
   function setari(){const s=$('set'),cs=cuts(),cn=(CT.find(c=>String(c.id)===cat)||{}).denumire||'';

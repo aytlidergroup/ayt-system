@@ -39,9 +39,9 @@ const CORE_COLS = {
   Furnizori:['id','nume','cif','alias','carcas','activ'],
   ArticoleFurnizor:['id','furnizor_id','denumire_furnizor','articol_id','um_furnizor','factor_kg','depozit_id','activ'],
   Receptii:['id','data_receptie','furnizor_id','tip_receptie','factura_id','nr_factura_ref','depozit_id','stare','observatii','utilizator','creat','finalizat'],
-  ReceptiiLinii:['id','receptie_id','nr_crt','articol_id','depozit_id','lot_id','cantitate_buc','cantitate_kg','den_furnizor','um_factura','cant_factura','lot_furnizor','data_productie','data_expirare','factura_linie_id','ignorat','observatii','pret_kg','loturi_pret']
+  ReceptiiLinii:['id','receptie_id','nr_crt','articol_id','depozit_id','lot_id','cantitate_buc','cantitate_kg','den_furnizor','um_factura','cant_factura','lot_furnizor','data_productie','data_expirare','factura_linie_id','ignorat','observatii','pret_kg','loturi_pret','corecteaza_kg','aplica_date']
 };
-const EXTRA_COLS = {'FacturiIntrate': ['furnizor_id', 'receptie_id'], 'IntrariAnimale': ['furnizor_id', 'depozit_id'], 'IntrariAnimaleLinii': ['articol_id', 'lot_id'], 'ComenziFurnizori': ['furnizor_id', 'articol_id'], 'Transari': ['depozit_sursa_id', 'depozit_dest_id', 'depozite', 'pret_sursa', 'pret_manual', 'stare', 'finalizat', 'loturi', 'cost_total'], 'TransariCategorii': ['articol_id'], 'TransariTaieturi': ['articol_id']};   // coloane noi pentru foile existente (se adaugă la sfârșit)
+const EXTRA_COLS = {'FacturiIntrate': ['furnizor_id', 'receptie_id'], 'IntrariAnimale': ['furnizor_id', 'depozit_id', 'loturi_info'], 'IntrariAnimaleLinii': ['articol_id', 'lot_id'], 'ComenziFurnizori': ['furnizor_id', 'articol_id'], 'Transari': ['depozit_sursa_id', 'depozit_dest_id', 'depozite', 'pret_sursa', 'pret_manual', 'stare', 'finalizat', 'loturi', 'cost_total', 'alocari'], 'TransariCategorii': ['articol_id'], 'TransariTaieturi': ['articol_id']};   // coloane noi pentru foile existente (se adaugă la sfârșit)
 function ext_(s, cols) {
   const h = s.getRange(1, 1, 1, Math.max(1, s.getLastColumn())).getValues()[0].map(String);
   cols.forEach(c => { if (!h.includes(c)) { s.getRange(1, h.length + 1).setValue(c); h.push(c); } });
@@ -61,6 +61,7 @@ function asigura_() {
 function garda_() { if (!sh_('LoturiLegaturi') || !sh_('Loturi') || sh_('Loturi').getLastColumn() < CORE_COLS.Loturi.length || !sh_('ReceptiiLinii') || sh_('ReceptiiLinii').getLastColumn() < CORE_COLS.ReceptiiLinii.length || !sh_('MiscariStoc') || !sh_('Situri') || !sh_('Articole') || !sh_('Receptii') || !sh_('ReceptiiLinii') || !sh_('ArticoleFurnizor') || !sh_('StocCurent') || !sh_('Secvente')) asigura_(); }
 
 const REFS_EXTRA = { ComenziFurnizori: { furnizor_id: 'Furnizori', articol_id: 'Articole' }, IntrariAnimale: { furnizor_id: 'Furnizori', depozit_id: 'Depozite' }, IntrariAnimaleLinii: { articol_id: 'Articole', lot_id: 'Loturi' }, FacturiIntrate: { furnizor_id: 'Furnizori' }, TransariCategorii: { articol_id: 'Articole' }, TransariTaieturi: { articol_id: 'Articole' }, Transari: { depozit_sursa_id: 'Depozite', depozit_dest_id: 'Depozite' } };
+const dd_ = v => (v == null || String(v) === '') ? '' : dstr_(v);
 const r3_ = x => Math.round((+x || 0) * 1000) / 1000;
 const EPS_ = 0.0005;
 const tz_ = () => SpreadsheetApp.getActive().getSpreadsheetTimeZone();
@@ -207,7 +208,7 @@ function iesire_(S, L, o, strict, out) {
     if (tk <= EPS_ && tb <= EPS_) return;
     neg.push(Object.assign({}, o, { lot_id: x.lot_id === '' ? '' : +x.lot_id, kg: -tk, buc: -tb })); rk -= tk; rb -= tb;
   });
-  if (rk > EPS_ || rb > EPS_) {
+  if (rk > (strict ? 0.005 : EPS_) || rb > (strict ? 0.005 : EPS_)) {
     if (strict) throw new Error('Stoc insuficient: lipsesc ' + r3_(rk) + ' kg' + (rb > EPS_ ? ' / ' + r3_(rb) + ' buc' : '') + '.');
     neg.push(Object.assign({}, o, { lot_id: '', kg: -rk, buc: -rb, obs: (o.obs ? o.obs + ' · ' : '') + 'FĂRĂ STOC SUFICIENT' }));
   }
@@ -400,7 +401,7 @@ function sumar_() {
   const A = rows_('Articole').rows, D = rows_('Depozite').rows, SI = rows_('Situri').rows, L = rows_('Loturi').rows, S = rows_('StocCurent').rows;
   return {
     articole: A, depozite: D, situri: SI,
-    loturi: L.map(l => Object.assign({}, l, { data_creare: dstr_(l.data_creare), data_productie: dstr_(l.data_productie), data_expirare: dstr_(l.data_expirare) })),
+    loturi: L.map(l => Object.assign({}, l, { data_creare: dstr_(l.data_creare), data_productie: dd_(l.data_productie), data_expirare: dd_(l.data_expirare) })),
     rows: S.filter(x => Math.abs(+x.kg) > EPS_ || Math.abs(+x.buc) > EPS_).map(x => ({ articol_id: +x.articol_id, lot_id: x.lot_id === '' ? '' : +x.lot_id, depozit_id: x.depozit_id === '' ? '' : +x.depozit_id, kg: +x.kg, buc: +x.buc }))
   };
 }
@@ -499,6 +500,7 @@ function postLinii_(S, A, out, P) {
       const ar = A.find(a => +a.id === +l.articol_id);
       if (ar && ar.urmarire_lot !== 'NU') lot = lotNou_({ articol_id: l.articol_id, data: P.data, data_productie: l.data_productie || '', data_expirare: l.data_expirare || '', lot_furnizor: l.lot_furnizor || '', sursa_tip: P.sursa_tip, sursa_id: P.sursa_id, pret_kg: l.pret_kg > 0 ? r3_(l.pret_kg) : '', pret_sursa: l.pret_kg > 0 ? 'FACTURA' : '' }, A).id;
     }
+    else if (lot && (l.lot_furnizor || l.data_productie || l.data_expirare)) { const u = {}; if (l.lot_furnizor) u.lot_furnizor = l.lot_furnizor; if (l.data_productie) u.data_productie = l.data_productie; if (l.data_expirare) u.data_expirare = l.data_expirare; upd_('Loturi', lot, u); }
     mov_({ articol_id: +l.articol_id, lot_id: lot || '', depozit_id: +l.depozit_id, kg: l.kg, buc: l.buc, tip: P.tip, sursa_tip: P.sursa_tip, sursa_id: P.sursa_id, obs: P.obs || '' }, S, out);
     lots[l.key] = lot || '';
   });
@@ -511,7 +513,7 @@ function recepPosteaza_(q, me) {
   if (h.stare === 'FINAL') throw new Error('Recepția este deja confirmată.');
   const RL = rows_('ReceptiiLinii').rows.filter(l => +l.receptie_id === id && String(l.ignorat) !== 'DA');
   if (!RL.length) throw new Error('Recepția nu are nicio linie de înregistrat.');
-  const A = rows_('Articole').rows, D = rows_('Depozite').rows, S = sc_(), out = [];
+  const A = rows_('Articole').rows, D = rows_('Depozite').rows, L0 = rows_('Loturi').rows, S = sc_(), out = [];
   const pretLoturi = [], linii = [], RLn = [];
   RL.forEach(l => {
     const nr = l.nr_crt || '', ar0 = A.find(a => +a.id === +l.articol_id);
@@ -519,7 +521,7 @@ function recepPosteaza_(q, me) {
       let ids = []; try { ids = JSON.parse(l.loturi_pret || '[]'); } catch (e) {}
       if (!ids.length) throw new Error('Linia ' + nr + ' („' + (l.den_furnizor || '') + '”): alegeți loturile de animale la care se referă factura.');
       if (!(+l.pret_kg > 0)) throw new Error('Linia ' + nr + ': introduceți prețul pe kg.');
-      pretLoturi.push({ ids, pr: +l.pret_kg }); return;
+      pretLoturi.push({ ids, pr: +l.pret_kg, kgFact: +l.cantitate_kg || 0, corr: String(l.corecteaza_kg) === 'DA', apl: String(l.aplica_date) === 'DA', lf: l.lot_furnizor, pr0: dd_(l.data_productie), ex: dd_(l.data_expirare), nr }); return;
     }
     const dep = l.depozit_id || h.depozit_id, kg = +l.cantitate_kg || 0, buc = +l.cantitate_buc || 0;
     if (!l.articol_id) throw new Error('Linia ' + nr + ' („' + (l.den_furnizor || '') + '”): alegeți articolul propriu sau bifați „Ignoră”.');
@@ -527,9 +529,13 @@ function recepPosteaza_(q, me) {
     depValid_(D, dep);
     if (kg <= 0 && buc <= 0) throw new Error('Linia ' + nr + ' („' + (l.den_furnizor || '') + '”): introduceți cantitatea (kg / buc).');
     RLn.push(l);
-    linii.push({ key: l.id, articol_id: +l.articol_id, depozit_id: +dep, lot_id: l.lot_id, kg, buc, pret_kg: +l.pret_kg || 0, lot_furnizor: l.lot_furnizor, data_productie: dstr_(l.data_productie), data_expirare: dstr_(l.data_expirare) });
+    linii.push({ key: l.id, articol_id: +l.articol_id, depozit_id: +dep, lot_id: l.lot_id, kg, buc, pret_kg: +l.pret_kg || 0, lot_furnizor: l.lot_furnizor, data_productie: dd_(l.data_productie), data_expirare: dd_(l.data_expirare) });
   });
   const lots = linii.length ? postLinii_(S, A, out, { sursa_tip: 'Receptii', sursa_id: id, tip: 'RECEPTIE', data: dstr_(h.data_receptie) || azi_(), linii }) : {};
+  pretLoturi.forEach(x => {
+    if (x.apl) x.ids.forEach(i => { const u = {}; if (x.lf) u.lot_furnizor = x.lf; if (x.pr0) u.data_productie = x.pr0; if (x.ex) u.data_expirare = x.ex; if (Object.keys(u).length) upd_('Loturi', i, u); });
+    if (x.corr && x.kgFact > 0) corectareKg_(x, id, S, L0, out, A);
+  });
   scrie_(S, out, me);
   RLn.forEach(l => upd_('ReceptiiLinii', l.id, { lot_id: lots[l.id] }));
   const tl = new Set(); pretLoturi.forEach(p => { setLotPrice_(p.ids, p.pr, 'FACTURA'); p.ids.forEach(i => tl.add(String(i))); });
@@ -576,7 +582,8 @@ function animalePosteaza_(q, me) {
   Object.keys(g).forEach(k => { if (g[k].kg > 0 || g[k].buc > 0) linii.push(g[k]); });
   if (!linii.length) throw new Error('Nu există cantități de înregistrat.');
   const S = sc_(), out = [];
-  linii.forEach(o => { o.lot_furnizor = h.nr_factura || ''; });
+  let info = {}; try { info = JSON.parse(h.loturi_info || '{}'); } catch (e) {}
+  linii.forEach(o => { const i = Object.assign({}, info._ || {}, info[o.articol_id] || {}); o.lot_furnizor = i.lf || h.nr_factura || ''; o.data_productie = dd_(i.pr); o.data_expirare = dd_(i.ex); });
   const lots = postLinii_(S, A, out, { sursa_tip: 'IntrariAnimale', sursa_id: id, tip: 'RECEPTIE', data: dstr_(h.data) || azi_(), linii });
   scrie_(S, out, me);
   linii.forEach(o => o.lines.forEach(l => upd_('IntrariAnimaleLinii', l.id, { lot_id: lots[o.key] })));
@@ -676,8 +683,8 @@ function transarePosteaza_(q, me) {
   if (!an) throw new Error('Articolul animalului nu există.');
   const cuts = rows_('TransariTaieturi').rows.filter(c => String(c.categorie) === String(T.categorie)).sort((a, b) => (+a.ordine || 0) - (+b.ordine || 0));
   let t = {}, dp = {}, lotsOld = {}; try { t = JSON.parse(T.taieturi || '{}'); } catch (e) {} try { dp = JSON.parse(T.depozite || '{}'); } catch (e) {} try { lotsOld = JSON.parse(T.loturi || '{}'); } catch (e) {}
-  const kgIn = +T.kg || 0, nAn = +T.animale || 0, day = dstr_(T.data) || azi_();
-  if (kgIn <= 0) throw new Error('Introduceți kg intrat.');
+  let kgIn = +T.kg || 0, nAn = +T.animale || 0; const day = dstr_(T.data) || azi_();
+  if (kgIn <= 0 && !String(T.alocari || '').includes('lot_id')) throw new Error('Introduceți kg intrat sau alegeți loturile.');
   if (!T.depozit_sursa_id) throw new Error('Alegeți depozitul sursă (de unde se iau animalele).');
   depValid_(D, T.depozit_sursa_id);
   const used = cuts.filter(c => +t[c.id] > 0).map(c => {
@@ -690,7 +697,13 @@ function transarePosteaza_(q, me) {
   });
   if (!used.length) throw new Error('Nu există tăieturi cu greutate.');
   const S = sc_(), mv = [], warn = [];
-  const cons = iesire_(S, L, { articol_id: +an.id, depozit_id: +T.depozit_sursa_id, kg: kgIn, buc: nAn, tip: 'TRANSARE_IESIRE', sursa_tip: 'Transari', sursa_id: id }, false, mv);
+  let al = []; try { al = JSON.parse(T.alocari || '[]'); } catch (e) {} al = al.filter(a => +a.lot_id && ((+a.kg || 0) > 0 || (+a.buc || 0) > 0));
+  let cons = [];
+  if (al.length) {   // loturile alese manual: se scade exact din ele
+    kgIn = r3_(al.reduce((s, a) => s + (+a.kg || 0), 0)); nAn = r3_(al.reduce((s, a) => s + (+a.buc || 0), 0));
+    if (kgIn <= 0) throw new Error('Loturile alese nu au kilograme.');
+    al.forEach(a => iesire_(S, L, { articol_id: +an.id, depozit_id: +T.depozit_sursa_id, kg: +a.kg || 0, buc: +a.buc || 0, lot_id: +a.lot_id, tip: 'TRANSARE_IESIRE', sursa_tip: 'Transari', sursa_id: id }, true, mv).forEach(m => cons.push(m)));
+  } else cons = iesire_(S, L, { articol_id: +an.id, depozit_id: +T.depozit_sursa_id, kg: kgIn, buc: nAn, tip: 'TRANSARE_IESIRE', sursa_tip: 'Transari', sursa_id: id }, false, mv);
   const lipsa = cons.filter(m => m.lot_id === '').reduce((s, m) => s - m.kg, 0);
   if (lipsa > EPS_) warn.push('Stoc insuficient în depozitul sursă: lipsesc ' + r3_(lipsa) + ' kg (ieșire fără lot, stocul apare negativ).');
   const manual = (T.pret_sursa === 'FACTURA' || T.pret_sursa === 'PARTIAL') ? (+T.pret_manual || 0) : (+T.pret_animal || 0);
@@ -713,7 +726,7 @@ function transarePosteaza_(q, me) {
   used.forEach(u => { const cl = noi[u.c.id]; if (!cl) return; Object.keys(par).forEach(pl => lg.push({ copil: +cl, parinte: +pl, kg: r3_(par[pl] * u.kg / totalOut) })); });
   if (lg.length) { const s = sh_('LoturiLegaturi'), h = s.getRange(1, 1, 1, s.getLastColumn()).getValues()[0], i0 = seq_('LoturiLegaturi', lg.length); room_(s, lg.length);
     s.getRange(s.getLastRow() + 1, 1, lg.length, h.length).setValues(lg.map((g, i) => h.map(k => ({ id: i0 + i, lot_copil_id: g.copil, lot_parinte_id: g.parinte, kg_parinte: g.kg, tip: 'TRANSARE', sursa_tip: 'Transari', sursa_id: id }[k] ?? '')))); }
-  upd_('Transari', id, { stare: 'final', finalizat: acum_(), pret_animal: r3_(pa.pa) || T.pret_animal, pret_sursa: pa.src, pret_manual: manual || '', loturi: JSON.stringify(noi), cost_total: Math.round(calc.cost * 100) / 100 });
+  upd_('Transari', id, { kg: kgIn, animale: nAn, stare: 'final', finalizat: acum_(), pret_animal: r3_(pa.pa) || T.pret_animal, pret_sursa: pa.src, pret_manual: manual || '', loturi: JSON.stringify(noi), cost_total: Math.round(calc.cost * 100) / 100 });
   return { ok: 1, pret_sursa: pa.src, pret_animal: r3_(pa.pa), avertismente: warn, loturi: noi };
 }
 function transareStorneaza_(q, me) {
@@ -745,4 +758,21 @@ function recalcTransare_(id) {
   const calc = calcTr_(cuts, kgIn, pa.pa, t, cid => pretEf_(PR, T.categorie, cid, day));
   Object.keys(noi).forEach(cid => { if (noi[cid]) upd_('Loturi', noi[cid], { pret_kg: calc.pr[cid] === null || calc.pr[cid] === undefined ? '' : r3_(calc.pr[cid]), pret_sursa: 'TRANSARE' }); });
   upd_('Transari', id, { pret_animal: r3_(pa.pa) || T.pret_animal, pret_sursa: pa.src, cost_total: Math.round(kgIn * pa.pa * 100) / 100 });
+}
+
+/** Corectează kg ale loturilor de animale după factură: diferența se repartizează proporțional pe loturi (mișcare AJUSTARE legată de recepție). */
+function corectareKg_(x, rid, S, L, out, A) {
+  const IL = rows_('IntrariAnimaleLinii').rows, kgL = {};
+  x.ids.forEach(i => { kgL[i] = IL.filter(y => String(y.lot_id) === String(i)).reduce((a, y) => a + (y.tip === 'animal' ? PARTI_.reduce((s, p) => s + (+y[p] || 0), 0) : (+y.kg || 0)), 0); });
+  const tot = x.ids.reduce((a, i) => a + kgL[i], 0);
+  if (tot <= 0) return;
+  x.ids.forEach(i => {
+    const lot = L.find(l => +l.id === +i); if (!lot) return;
+    const delta = r3_(x.kgFact * kgL[i] / tot - kgL[i]); if (Math.abs(delta) < 0.005) return;
+    const rows = S.r.rows.filter(r => String(r.lot_id) === String(i) && (+r.kg > EPS_ || delta > 0)).sort((a, b) => +b.kg - +a.kg), dep = rows.length ? rows[0].depozit_id : '';
+    if (dep === '') throw new Error('Lotul ' + lot.cod_lot + ' nu mai are stoc în niciun depozit: corectați manual în Depozit › Mișcări.');
+    const base = { articol_id: +lot.articol_id, depozit_id: +dep, lot_id: +i, tip: 'AJUSTARE', sursa_tip: 'Receptii', sursa_id: rid, obs: 'Corecție după factură (' + r3_(kgL[i]) + ' → ' + r3_(kgL[i] + delta) + ' kg)' };
+    if (delta > 0) mov_(Object.assign({}, base, { kg: delta, buc: 0 }), S, out);
+    else iesire_(S, L, Object.assign({}, base, { kg: -delta, buc: 0 }), true, out);
+  });
 }
